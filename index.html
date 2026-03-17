@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DramaFlix — Your Drama Obsession</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#06000d;color:#f0e8f5;min-height:100vh}
+.page{display:none}.page.on{display:block}
+.hdr{position:sticky;top:0;z-index:100;background:rgba(6,0,13,0.97);backdrop-filter:blur(12px);border-bottom:1px solid #1a0028;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:58px}
+.logo{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:#D4537E}
+.logo b{color:white}
+.hdr-btns{display:flex;gap:8px;align-items:center}
+.hbtn{background:none;border:none;color:#8a7a95;font-size:12px;cursor:pointer;padding:6px 10px;border-radius:6px;font-family:'DM Sans',sans-serif}
+.hbtn.pink{background:#D4537E;color:white;padding:7px 14px;border-radius:8px}
+.hero{background:linear-gradient(160deg,#1c0028 0%,#06000d 70%);padding:32px 20px 24px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 60% 0%,rgba(212,83,126,0.12),transparent 65%);pointer-events:none}
+.hero-badge{display:inline-block;background:rgba(212,83,126,0.2);border:1px solid rgba(212,83,126,0.4);color:#D4537E;font-size:10px;padding:4px 12px;border-radius:20px;letter-spacing:1.5px;margin-bottom:12px}
+.hero-title{font-family:'Playfair Display',serif;font-size:34px;font-style:italic;line-height:1.2;color:white;margin-bottom:8px}
+.hero-genre{font-size:11px;color:#D4537E;letter-spacing:1px;margin-bottom:8px}
+.hero-desc{font-size:13px;color:#b0a0bb;line-height:1.75;margin-bottom:20px}
+.hero-row{display:flex;gap:10px;align-items:center}
+.btn-read{background:#D4537E;color:white;border:none;border-radius:8px;padding:11px 24px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500}
+.btn-list{background:transparent;color:#f0e8f5;border:1px solid #3a2050;border-radius:8px;padding:11px 18px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.hero-stars{margin-top:12px;font-size:12px;color:#6a5a7a}
+.sec{padding:20px}
+.sec-title{font-size:13px;font-weight:500;color:#f0e8f5;margin-bottom:14px}
+.sec-title em{color:#D4537E;font-style:normal}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{border-radius:10px;overflow:hidden;cursor:pointer;background:#0e0016}
+.card-top{height:170px;position:relative;overflow:hidden}
+.card-lock{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.82);border-radius:10px;padding:2px 8px;font-size:9px;color:#D4537E;z-index:2;font-family:'DM Sans',sans-serif}
+.card-bot{padding:8px 10px}
+.card-genre{font-size:10px;color:#5a4a6a}
+.card-readers{font-size:10px;color:#3a2a4a;margin-top:2px}
+.hot{padding:16px 20px;background:#0a0012}
+.hot-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #120020;cursor:pointer}
+.hot-item:last-child{border-bottom:none}
+.hot-n{font-size:22px;font-weight:700;width:28px;flex-shrink:0;color:#1e0030}
+.hot-n.top{color:#D4537E}
+.hot-info{flex:1}
+.hot-t{font-size:13px;color:#f0e8f5;font-weight:500}
+.hot-s{font-size:11px;color:#5a4a6a;margin-top:2px}
+.hot-arr{color:#D4537E;font-size:18px}
+.rdr-hdr{padding:14px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #1a0028;background:#06000d;position:sticky;top:0;z-index:10}
+.rdr-back{color:#D4537E;cursor:pointer;font-size:22px;background:none;border:none;font-family:'DM Sans',sans-serif}
+.rdr-ttl{font-size:13px;font-weight:500;color:#f0e8f5;flex:1}
+.rdr-ch{font-size:11px;color:#D4537E}
+.chapter-nav{display:flex;gap:6px;padding:12px 20px;background:#06000d;overflow-x:auto;border-bottom:1px solid #1a0028}
+.ch-pill{background:#0e0016;border:1px solid #2a1040;border-radius:20px;padding:5px 12px;font-size:11px;cursor:pointer;white-space:nowrap;color:#8a7a95;font-family:'DM Sans',sans-serif;flex-shrink:0}
+.ch-pill.active{background:#D4537E;border-color:#D4537E;color:white}
+.ch-pill.locked{color:#3a2a4a;border-color:#1a0028}
+.rdr-body{padding:28px 20px;max-width:680px;margin:0 auto;font-family:'Playfair Display',serif;font-size:16.5px;color:#d0c0e0;line-height:2.15}
+.rdr-body p{margin-bottom:22px}
+.rdr-body .d{color:#f8f0ff;font-style:italic}
+.rdr-body .n{font-family:'DM Sans',sans-serif;font-size:13px;color:#9a8aaa;font-style:normal;line-height:1.85}
+.rdr-body .sb{text-align:center;color:#D4537E;font-size:16px;margin:36px 0;letter-spacing:6px}
+.ch-end{padding:24px 20px;text-align:center;border-top:1px solid #1a0028;max-width:680px;margin:0 auto}
+.ch-end-cliff{font-family:'Playfair Display',serif;font-style:italic;color:#D4537E;font-size:15px;line-height:2;margin-bottom:20px}
+.btn-next{background:#D4537E;color:white;border:none;border-radius:8px;padding:13px;font-size:14px;cursor:pointer;width:100%;font-family:'DM Sans',sans-serif;font-weight:500;max-width:480px}
+.pw-wrap{padding:20px;max-width:500px;margin:0 auto 60px}
+.pw-box{background:#0e0016;border:1px solid #2a1040;border-radius:16px;padding:32px 22px;text-align:center}
+.pw-lock{font-size:46px;margin-bottom:14px}
+.pw-title{font-family:'Playfair Display',serif;font-size:22px;color:white;margin-bottom:8px}
+.pw-sub{font-size:13px;color:#8a7a95;line-height:1.7;margin-bottom:20px}
+.pw-cliff{background:#0a0010;border-left:3px solid #D4537E;border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:22px;text-align:left;font-family:'Playfair Display',serif;font-style:italic;font-size:14px;color:#c4a0be;line-height:1.95}
+.pw-opt{background:#06000d;border:1px solid #2a1040;border-radius:12px;padding:15px 18px;margin-bottom:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;transition:border-color 0.2s}
+.pw-opt:hover,.pw-opt.main{border-color:#D4537E}
+.pw-opt.main{background:#130018}
+.pw-badge{background:#D4537E;color:white;font-size:9px;padding:2px 8px;border-radius:6px;margin-bottom:5px;display:inline-block}
+.pw-on{font-size:13px;font-weight:500;color:white}
+.pw-os{font-size:11px;color:#5a4a6a;margin-top:3px}
+.pw-pr{font-size:19px;font-weight:500;color:#D4537E;flex-shrink:0;margin-left:12px}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#06000d;border-top:1px solid #1a0028;padding:8px 20px 12px;display:flex;justify-content:space-around;z-index:50}
+.bn{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.bn-i{font-size:18px}
+.bn-l{font-size:9px;color:#3a2a4a}
+.bn.on .bn-l{color:#D4537E}
+.pb{height:70px}
+</style>
+</head>
+<body>
+
+<div id="pg-home" class="page on">
+  <div class="hdr">
+    <div class="logo">Drama<b>Flix</b></div>
+    <div class="hdr-btns">
+      <button class="hbtn" onclick="show('pg-sub')">Browse</button>
+      <button class="hbtn pink" onclick="show('pg-sub')">Premium &#9733;</button>
+    </div>
+  </div>
+  <div class="hero" id="hero-featured">
+    <div class="hero-badge">&#128293; #1 THIS WEEK</div>
+    <div class="hero-title">My Boss,<br>My Secret</div>
+    <div class="hero-genre">ROMANCE &bull; FORBIDDEN LOVE &bull; 20 CHAPTERS</div>
+    <div class="hero-desc">"She needed the job. He needed no one. But some silences say more than words ever could — and his silence that first morning said everything."</div>
+    <div class="hero-row">
+      <button class="btn-read" onclick="openStory(0,0)">&#9654; Read Free</button>
+      <button class="btn-list">+ My List</button>
+    </div>
+    <div class="hero-stars">&#9733;&#9733;&#9733;&#9733;&#9733; 4.9 &mdash; 14,203 readers this week</div>
+  </div>
+  <div class="sec">
+    <div class="sec-title">&#127914; Trending <em>Drama</em></div>
+    <div class="cards" id="cards-grid"></div>
+  </div>
+  <div class="hot" id="hot-section">
+    <div class="sec-title" style="padding:0 0 6px">&#127942; Hot <em>Right Now</em></div>
+    <div id="hot-list"></div>
+  </div>
+  <div class="pb"></div>
+  <div class="bnav">
+    <div class="bn on"><div class="bn-i">&#127968;</div><div class="bn-l">Home</div></div>
+    <div class="bn" onclick="show('pg-sub')"><div class="bn-i">&#128269;</div><div class="bn-l">Explore</div></div>
+    <div class="bn"><div class="bn-i">&#128218;</div><div class="bn-l">My List</div></div>
+    <div class="bn" onclick="show('pg-sub')"><div class="bn-i">&#11088;</div><div class="bn-l">Premium</div></div>
+  </div>
+</div>
+
+<div id="pg-reader" class="page">
+  <div class="rdr-hdr">
+    <button class="rdr-back" onclick="show('pg-home')">&#8249;</button>
+    <div class="rdr-ttl" id="rdr-story-title"></div>
+    <div class="rdr-ch" id="rdr-ch-label"></div>
+  </div>
+  <div class="chapter-nav" id="ch-nav"></div>
+  <div class="rdr-body" id="rdr-body"></div>
+  <div class="ch-end" id="ch-end">
+    <div class="ch-end-cliff" id="ch-cliff"></div>
+    <button class="btn-next" id="btn-next"></button>
+  </div>
+  <div class="pb"></div>
+</div>
+
+<div id="pg-pay" class="page">
+  <div class="hdr">
+    <button class="rdr-back" onclick="show('pg-home')">&#8249;</button>
+    <div class="rdr-ttl">Unlock Story</div>
+  </div>
+  <div class="pw-wrap">
+    <div class="pw-box">
+      <div class="pw-lock">&#128274;</div>
+      <div class="pw-title" id="pw-title">Chapter 4 is Locked</div>
+      <div class="pw-sub">You've reached the end of the free preview. The story is just getting started &mdash; and the best part is still ahead.</div>
+      <div class="pw-cliff" id="pw-cliff"></div>
+      <div class="pw-opt main" onclick="payAlert()">
+        <div>
+          <div class="pw-badge">BEST VALUE</div>
+          <div class="pw-on">Monthly Premium</div>
+          <div class="pw-os">All 10 stories &bull; New chapters weekly</div>
+        </div>
+        <div class="pw-pr">$4.99<br><span style="font-size:10px;color:#5a4a6a">/mo</span></div>
+      </div>
+      <div class="pw-opt" onclick="payAlert()">
+        <div><div class="pw-on">Unlock this chapter</div><div class="pw-os">One-time purchase</div></div>
+        <div class="pw-pr">$0.99</div>
+      </div>
+      <div class="pw-opt" onclick="payAlert()">
+        <div><div class="pw-on">Full story &mdash; all 20 chapters</div><div class="pw-os">Yours forever</div></div>
+        <div class="pw-pr">$9.99</div>
+      </div>
+      <p style="font-size:11px;color:#3a2a4a;margin-top:14px">Secure payment &bull; Cancel anytime &bull; Instant access</p>
+    </div>
+  </div>
+</div>
+
+<div id="pg-sub" class="page">
+  <div class="hdr">
+    <button class="rdr-back" onclick="show('pg-home')">&#8249;</button>
+    <div class="rdr-ttl">All Stories</div>
+  </div>
+  <div style="padding:20px">
+    <div style="text-align:center;padding:24px 0 28px">
+      <div style="font-family:'Playfair Display',serif;font-size:26px;font-style:italic;color:white;margin-bottom:6px">10 Stories. Endless Drama.</div>
+      <div style="font-size:13px;color:#8a7a95">Read free chapters or unlock everything with Premium</div>
+    </div>
+    <div id="all-stories-list"></div>
+    <div style="background:#130018;border:2px solid #D4537E;border-radius:14px;padding:22px;text-align:center;margin-top:24px">
+      <div style="font-family:'Playfair Display',serif;font-size:20px;font-style:italic;color:white;margin-bottom:6px">Unlimited Access</div>
+      <div style="font-size:28px;font-weight:500;color:#D4537E;margin-bottom:10px">$4.99<span style="font-size:13px;color:#5a4a6a">/month</span></div>
+      <div style="font-size:12px;color:#8a7a95;line-height:2.1;margin-bottom:16px">&#10003; All 10 stories completely unlocked<br>&#10003; New stories added every week<br>&#10003; Early access to new chapters<br>&#10003; No ads ever</div>
+      <button class="btn-read" style="width:100%;padding:13px" onclick="payAlert()">Start Premium &mdash; $4.99/mo</button>
+    </div>
+  </div>
+  <div class="pb"></div>
+</div>
+
+<script>
+var COVERS = {
+  0:`<svg width="100%" height="100%" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="120" height="180" fill="#0d0010"/><rect x="0" y="0" width="120" height="115" fill="#1a0020"/><ellipse cx="60" cy="32" rx="52" ry="30" fill="#2a0035" opacity="0.6"/><ellipse cx="60" cy="18" rx="13" ry="13" fill="#c8a0b0"/><ellipse cx="55" cy="14" rx="5" ry="7" fill="#2c1020"/><ellipse cx="65" cy="14" rx="5" ry="7" fill="#2c1020"/><rect x="47" y="31" width="26" height="36" rx="3" fill="#c8a0b0"/><ellipse cx="60" cy="31" rx="13" ry="3.5" fill="#b89098"/><rect x="36" y="65" width="48" height="48" rx="2" fill="#280035"/><path d="M36 75 Q60 67 84 75 L84 113 L36 113 Z" fill="#3d0050" opacity="0.4"/><rect x="10" y="116" width="100" height="1.5" fill="#c8507a" opacity="0.7"/><text x="60" y="130" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#f0e0ec" font-weight="bold">My Boss,</text><text x="60" y="144" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#f0e0ec" font-weight="bold">My Secret</text><text x="60" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#c8507a" letter-spacing="2">DRAMAFLIX</text><text x="60" y="174" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#7a5060">ROMANCE</text></svg>`,
+  1:`<svg width="100%" height="100%" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="120" height="180" fill="#080010"/><circle cx="60" cy="55" r="42" fill="#150020" opacity="0.7"/><path d="M30 22 L60 10 L90 22 L90 82 L60 94 L30 82 Z" fill="#0a0015"/><path d="M36 28 L60 18 L84 28 L84 76 L60 86 L36 76 Z" fill="#1a0030"/><ellipse cx="60" cy="19" rx="12" ry="12" fill="#c8a0a0"/><path d="M48 31 Q60 24 72 31 L71 60 Q60 67 49 60 Z" fill="#c8a0a0"/><rect x="46" y="58" width="28" height="46" rx="2" fill="#22003a"/><line x1="10" y1="106" x2="46" y2="106" stroke="#8a00c0" stroke-width="0.5" opacity="0.5"/><line x1="74" y1="106" x2="110" y2="106" stroke="#8a00c0" stroke-width="0.5" opacity="0.5"/><rect x="10" y="116" width="100" height="1.5" fill="#8a00c0" opacity="0.7"/><text x="60" y="130" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#e8d0f8" font-weight="bold">The Price of</text><text x="60" y="144" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#e8d0f8" font-weight="bold">Betrayal</text><text x="60" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#8a00c0" letter-spacing="2">DRAMAFLIX</text><text x="60" y="174" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#6a4a7a">REVENGE</text></svg>`,
+  2:`<svg width="100%" height="100%" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="120" height="180" fill="#000d08"/><rect x="0" y="0" width="120" height="115" fill="#001510"/><path d="M0 60 Q30 36 60 48 Q90 60 120 36 L120 115 L0 115 Z" fill="#002010" opacity="0.8"/><path d="M0 82 Q60 64 120 76 L120 115 L0 115 Z" fill="#001828" opacity="0.6"/><ellipse cx="60" cy="14" rx="13" ry="13" fill="#d4b090"/><path d="M47 27 Q60 17 73 27 L72 60 Q60 70 48 60 Z" fill="#d4b090"/><rect x="46" y="58" width="28" height="50" rx="3" fill="#002818"/><path d="M16 70 Q40 58 60 62 Q80 66 104 54" stroke="#00a060" stroke-width="0.8" fill="none" opacity="0.5"/><rect x="10" y="116" width="100" height="1.5" fill="#00a060" opacity="0.6"/><text x="60" y="130" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="9" fill="#d0f0e0" font-weight="bold">The Billionaire's</text><text x="60" y="144" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="9" fill="#d0f0e0" font-weight="bold">Hidden Wife</text><text x="60" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#00a060" letter-spacing="2">DRAMAFLIX</text><text x="60" y="174" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#406050">BILLIONAIRE</text></svg>`,
+  3:`<svg width="100%" height="100%" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="120" height="180" fill="#0d0008"/><rect x="0" y="0" width="120" height="115" fill="#160010"/><ellipse cx="36" cy="55" rx="26" ry="52" fill="#0a000d"/><ellipse cx="84" cy="55" rx="26" ry="52" fill="#0a000d"/><ellipse cx="36" cy="14" rx="11" ry="11" fill="#e0b8b0"/><path d="M25 25 Q36 16 47 25 L46 54 Q36 62 26 54 Z" fill="#e0b8b0"/><rect x="26" y="52" width="20" height="44" rx="3" fill="#4a1040"/><ellipse cx="84" cy="14" rx="11" ry="11" fill="#c8a0a8"/><path d="M73 25 Q84 16 95 25 L94 54 Q84 62 74 54 Z" fill="#c8a0a8"/><rect x="74" y="52" width="20" height="44" rx="3" fill="#3a0830"/><line x1="60" y1="5" x2="60" y2="110" stroke="#c8507a" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.6"/><rect x="10" y="116" width="100" height="1.5" fill="#c8507a" opacity="0.6"/><text x="60" y="130" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#f0d8e8" font-weight="bold">Twin Sisters,</text><text x="60" y="144" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#f0d8e8" font-weight="bold">One Love</text><text x="60" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#c8507a" letter-spacing="2">DRAMAFLIX</text><text x="60" y="174" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#705060">FAMILY</text></svg>`,
+  4:`<svg width="100%" height="100%" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="120" height="180" fill="#000810"/><rect x="0" y="0" width="120" height="115" fill="#000d18"/><path d="M0 72 Q30 54 60 60 Q90 66 120 48 L120 115 L0 115 Z" fill="#001030" opacity="0.8"/><path d="M0 90 Q36 70 60 76 Q84 82 120 68 L120 115 L0 115 Z" fill="#001845" opacity="0.6"/><ellipse cx="60" cy="14" rx="13" ry="13" fill="#d4b898"/><path d="M47 27 Q60 17 73 27 L72 62 Q60 72 48 62 Z" fill="#d4b898"/><rect x="45" y="60" width="30" height="50" rx="3" fill="#001528"/><path d="M96 76 L108 58 L114 64 L104 78 Z" fill="#304060" opacity="0.5"/><circle cx="18" cy="64" r="2.5" fill="#4080c0" opacity="0.4"/><rect x="10" y="116" width="100" height="1.5" fill="#4080c0" opacity="0.6"/><text x="60" y="130" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#d0e4f8" font-weight="bold">Midnight in</text><text x="60" y="144" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#d0e4f8" font-weight="bold">Monaco</text><text x="60" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#4080c0" letter-spacing="2">DRAMAFLIX</text><text x="60" y="174" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#405060">LUXURY</text></svg>`,
+  5:`<svg width="100%" height="100%" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="120" height="180" fill="#080808"/><rect x="0" y="0" width="120" height="115" fill="#101008"/><path d="M0 96 Q60 72 120 88 L120 115 L0 115 Z" fill="#181408" opacity="0.8"/><rect x="30" y="10" width="60" height="100" rx="2" fill="#0c0c08"/><ellipse cx="60" cy="14" rx="13" ry="13" fill="#d4b080"/><path d="M47 27 Q60 17 73 27 L72 62 Q60 71 48 62 Z" fill="#d4b080"/><rect x="46" y="60" width="28" height="48" rx="3" fill="#3a3010"/><circle cx="54" cy="68" r="2" fill="#c0a020" opacity="0.5"/><circle cx="66" cy="66" r="2" fill="#c0a020" opacity="0.5"/><rect x="10" y="116" width="100" height="1.5" fill="#c0a020" opacity="0.6"/><text x="60" y="130" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#f0e8c0" font-weight="bold">The CEO's</text><text x="60" y="144" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#f0e8c0" font-weight="bold">Secret Son</text><text x="60" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#c0a020" letter-spacing="2">DRAMAFLIX</text><text x="60" y="174" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#605830">SECRET</text></svg>`,
+  6:`<svg width="100%" height="100%" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="120" height="180" fill="#060606"/><rect x="0" y="0" width="120" height="115" fill="#0c0c06"/><line x1="14" y1="0" x2="11" y2="115" stroke="#203028" stroke-width="1.5" opacity="0.5"/><line x1="30" y1="0" x2="28" y2="115" stroke="#203028" stroke-width="1" opacity="0.3"/><line x1="54" y1="0" x2="52" y2="115" stroke="#203028" stroke-width="1.5" opacity="0.4"/><line x1="78" y1="0" x2="76" y2="115" stroke="#203028" stroke-width="1" opacity="0.3"/><line x1="100" y1="0" x2="98" y2="115" stroke="#203028" stroke-width="1.5" opacity="0.4"/><ellipse cx="62" cy="16" rx="13" ry="13" fill="#c8a870"/><path d="M49 29 Q62 19 75 29 L74 60 Q62 69 50 60 Z" fill="#c8a870"/><rect x="38" y="56" width="20" height="52" rx="3" fill="#1a2810"/><rect x="52" y="60" width="20" height="50" rx="3" fill="#223010"/><rect x="50" y="56" width="22" height="7" rx="2" fill="#c8a020" opacity="0.5"/><path d="M0 96 Q60 80 120 90 L120 115 L0 115 Z" fill="#101008" opacity="0.6"/><rect x="10" y="116" width="100" height="1.5" fill="#a09050" opacity="0.6"/><text x="60" y="130" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="9" fill="#f0e8c8" font-weight="bold">The Man I Fed</text><text x="60" y="144" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="9" fill="#f0e8c8" font-weight="bold">in the Rain</text><text x="60" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#a09050" letter-spacing="2">DRAMAFLIX</text><text x="60" y="174" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#606040">FATE</text></svg>`,
+  7:`<svg width="100%" height="100%" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="120" height="180" fill="#0a0500"/><rect x="0" y="0" width="120" height="115" fill="#120800"/><path d="M0 80 Q60 55 120 70 L120 115 L0 115 Z" fill="#1a0c00" opacity="0.8"/><ellipse cx="40" cy="35" rx="22" ry="38" fill="#0e0600"/><ellipse cx="80" cy="30" rx="22" ry="33" fill="#0e0600"/><ellipse cx="40" cy="12" rx="11" ry="11" fill="#daa070"/><path d="M29 23 Q40 13 51 23 L50 50 Q40 58 30 50 Z" fill="#daa070"/><rect x="30" y="48" width="20" height="50" rx="3" fill="#2a1500"/><ellipse cx="80" cy="10" rx="10" ry="10" fill="#e8b090"/><path d="M70 20 Q80 11 90 20 L89 45 Q80 52 71 45 Z" fill="#e8b090"/><rect x="70" y="43" width="20" height="50" rx="3" fill="#3a2010"/><path d="M50 50 Q65 42 70 50" stroke="#c04020" stroke-width="1" fill="none" opacity="0.6"/><rect x="10" y="116" width="100" height="1.5" fill="#c04020" opacity="0.7"/><text x="60" y="130" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#ffd0a0" font-weight="bold">The Doctor's</text><text x="60" y="144" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#ffd0a0" font-weight="bold">Forbidden Cure</text><text x="60" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#c04020" letter-spacing="2">DRAMAFLIX</text><text x="60" y="174" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#704030">HOSPITAL</text></svg>`,
+  8:`<svg width="100%" height="100%" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="120" height="180" fill="#00050a"/><rect x="0" y="0" width="120" height="115" fill="#000810"/><rect x="10" y="8" width="100" height="105" rx="2" fill="#001020"/><rect x="18" y="14" width="84" height="95" rx="1" fill="#001828"/><ellipse cx="60" cy="30" rx="14" ry="14" fill="#c0b898"/><path d="M46 44 Q60 33 74 44 L73 72 Q60 80 47 72 Z" fill="#c0b898"/><rect x="44" y="70" width="32" height="42" rx="3" fill="#002030"/><line x1="28" y1="55" x2="42" y2="55" stroke="#0080c0" stroke-width="1" opacity="0.6"/><line x1="78" y1="55" x2="92" y2="55" stroke="#0080c0" stroke-width="1" opacity="0.6"/><rect x="10" y="116" width="100" height="1.5" fill="#0080c0" opacity="0.6"/><text x="60" y="130" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#c8e8f8" font-weight="bold">His Brother's</text><text x="60" y="144" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#c8e8f8" font-weight="bold">Bride</text><text x="60" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#0080c0" letter-spacing="2">DRAMAFLIX</text><text x="60" y="174" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#305060">FORBIDDEN</text></svg>`,
+  9:`<svg width="100%" height="100%" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="120" height="180" fill="#050008"/><rect x="0" y="0" width="120" height="115" fill="#080010"/><circle cx="60" cy="50" r="50" fill="#0c0018" opacity="0.8"/><path d="M35 15 L60 5 L85 15" stroke="#9000d0" stroke-width="0.5" fill="none" opacity="0.4"/><ellipse cx="60" cy="18" rx="13" ry="13" fill="#d0a8c0"/><path d="M47 31 Q60 21 73 31 L72 60 Q60 69 48 60 Z" fill="#d0a8c0"/><rect x="45" y="58" width="30" height="50" rx="3" fill="#180028"/><path d="M20 80 Q60 62 100 75" stroke="#9000d0" stroke-width="0.8" fill="none" opacity="0.4"/><path d="M15 95 Q60 78 105 90" stroke="#9000d0" stroke-width="0.5" fill="none" opacity="0.3"/><circle cx="25" cy="70" r="2" fill="#9000d0" opacity="0.4"/><circle cx="95" cy="65" r="2" fill="#9000d0" opacity="0.4"/><rect x="10" y="116" width="100" height="1.5" fill="#9000d0" opacity="0.6"/><text x="60" y="130" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#e8c8f8" font-weight="bold">Queen of the</text><text x="60" y="144" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="#e8c8f8" font-weight="bold">Underworld</text><text x="60" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#9000d0" letter-spacing="2">DRAMAFLIX</text><text x="60" y="174" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" fill="#603070">MAFIA</text></svg>`
+};
+
+function getCover(id){ return COVERS[id]||COVERS[0]; }
+
+var STORIES = [
+{
+  id:0, title:"My Boss, My Secret", genre:"Romance \u2022 Forbidden", readers:14203, freeChapters:3,
+  desc:"She needed the job. He was the one person she should never want. Some silences speak louder than confessions.",
+  chapters:[
+    {
+      title:"Chapter 1 \u2014 The First Morning",
+      cliff:"That night, at eleven forty-seven, her phone lit up on the kitchen table. A single message. No greeting. No name. Just: \u2018The formatting on section four is incorrect. Use the Moreau house style \u2014 you\u2019ll find it in Templates, Legacy folder.\u2019 She stared at it. He was still there, at midnight, in that office. Working. And he had caught her mistake before she had. Twenty seconds later, a second message arrived. \u2018Also \u2014 you did well today.\u2019 No punctuation. Four words. She looked at the screen for a very long time.",
+      body:`<p>The alarm was set for six-fifteen. Lea Fontaine had been awake since four.</p>
+<p>Not the restless, unhappy wakefulness of someone who cannot sleep — she had simply opened her eyes in the dark and known, with immediate certainty, that sleep was done with her. Today was not a day that could be approached gradually. It required preparation. It required the full, deliberate weight of her attention.</p>
+<p>Today was her first day at Moreau Enterprises.</p>
+<p>She rose, showered, and stood before her wardrobe with a stillness that would have looked, to anyone watching, like calm. It was not quite calm. It was the concentrated focus of a woman who had learned very early in life that the way you present yourself is the first argument you make — and that first arguments, once lost, are almost impossible to win back.</p>
+<p>She chose the navy dress. Clean lines. Nothing apologetic about it.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>Moreau Enterprises occupied the top seven floors of a glass tower in the eighth arrondissement. From the street, in the pale October light, the building looked less like a place where work happened and more like a statement about who was permitted to matter.</p>
+<p>Lea crossed the street and walked through the lobby doors.</p>
+<p>The receptionist — blonde, immaculate, a smile that lived entirely in the lower half of her face — checked her badge without comment. Sylvie from HR met her at the elevator on the thirty-second floor and led her through the protocols with the practiced efficiency of someone who has given the same tour many times and has long since stopped predicting how each person will receive it.</p>
+<p class="d">"He is particular,"</p>
+<p>Sylvie said, at the end, in the tone of someone choosing the most diplomatic word available from a very short list.</p>
+<p class="d">"I can work with particular,"</p>
+<p>Lea said.</p>
+<p>Sylvie looked at her with something that might, under other circumstances, have been sympathy.</p>
+<p class="d">"When he arrives — don't speak first. Let him establish the tone. If he walks directly into his office without acknowledgment, that is not an indication of anything. It is simply how he moves through the morning."</p>
+<p class="d">"Understood,"</p>
+<p>Lea said.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>She had been at her desk for forty minutes when she felt it.</p>
+<p class="n">Not heard — felt. A shift in pressure. The floor's collective posture subtly correcting itself. Two junior assistants at the far end of the room sat a fraction straighter. A phone call ended mid-sentence.</p>
+<p>Lea looked up.</p>
+<p>Alexander Moreau was thirty-four years old and wore a suit the color of deep water, cut with a precision that suggested it had been made for his body specifically and no other. He moved through the open office with the particular quality of a person who has never once needed to calculate whether there was space for him in a room — because there always was, and always would be, and he had accepted this as simply a fact of the world.</p>
+<p>He was scanning the floor as he walked. Systematically, the way a person checks something they are responsible for.</p>
+<p>His gaze reached her desk and stopped.</p>
+<p class="n">A pause of perhaps three seconds. It felt longer.</p>
+<p class="d">"You're the new one,"</p>
+<p>he said. Not a question. His voice was low, unhurried, with a precision to it like a clean edge.</p>
+<p class="d">"Lea Fontaine. I started this morning."</p>
+<p>He held her gaze for one beat longer than necessary — the look of a person making a rapid, thorough assessment — and then turned and walked into his office and closed the door.</p>
+<p class="n">No welcome. No acknowledgment beyond the words. He was already somewhere else, in whatever it was that occupied the interior of Alexander Moreau's attention.</p>
+<p>From the far end of the floor, one of the junior assistants caught Lea's eye and gave her a small, expressive look that communicated, with remarkable economy: <em>yes, that is exactly what it is always like, and no, it never quite stops being like that, and yes, you do eventually get used to it, more or less.</em></p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>By five o'clock Lea had formed the following understanding of Alexander Moreau: he was demanding in the manner of someone who applied the same standard to himself that he applied to others, which made it considerably more difficult to resent. He was not cruel. She knew cruel — had worked for it, recognized its particular texture. This was something different. This was precision elevated to a philosophy. Every task in its right form. Every minute accounted for. He did not explain his reasoning. He did not thank you when you got it right.</p>
+<p>She was putting on her coat when his office door opened.</p>
+<p class="d">"The Beaumont proposal is on your system. I need your formatting notes and edits by eight tomorrow morning."</p>
+<p>Lea calculated, in the brief space between hearing the instruction and responding to it, what eight tomorrow morning meant. It meant working tonight. It meant her kitchen table and a sixty-page document and the particular late-hour quiet of a flat in which no one else was waiting.</p>
+<p class="d">"Of course,"</p>
+<p>she said. And was faintly surprised to find she meant it.</p>
+<p>He nodded once. Went back inside.</p>
+<p class="n">She rode the elevator down in silence, came out into the cool Paris evening, and walked to the Metro with her bag on her shoulder and the full, strange awareness of having begun something — though she could not yet have said precisely what.</p>`
+    },
+    {
+      title:"Chapter 2 \u2014 The Rule",
+      cliff:"She had stayed too late. She knew it as soon as she heard his footsteps stop outside the glass. Eight forty-five. The cleaning staff had gone home. The floor was empty except for the two of them and the city lights forty floors below. She heard him hesitate \u2014 something she had never heard him do before. Then his voice, quieter than usual, as if he had made a decision he wasn\u2019t entirely certain of: \u2018You don\u2019t have to keep these hours, you know.\u2019 She looked up. The expression on his face was one she had never seen on it before. Something unguarded. Something that looked almost like concern.",
+      body:`<p>She worked on the Beaumont proposal until one in the morning.</p>
+<p>The document had been formatted by someone who appeared to bear a personal grievance against consistency — four different heading styles, three font sizes applied without apparent logic, margins that shifted between sections like a tide going out. Lea fixed it systematically, working from the beginning to the end, each correction a small satisfaction. She was, she had accepted long ago, someone who found order genuinely pleasurable. Not in the anxious way of someone who needs control — in the clean, quiet way of someone who likes things to be what they are, without pretense.</p>
+<p>She arrived the next morning at seven fifty-eight, placed the corrected document on his desk, and was back at her station with her coffee before he came through the elevator at eight-oh-three.</p>
+<p>He paused in the doorway of his office, looking at the document. Then at her.</p>
+<p class="d">"Early,"</p>
+<p>he said.</p>
+<p class="d">"There were corrections to make. It seemed more efficient to do them properly."</p>
+<p>He regarded her for a moment with that measuring quality of his, then picked up the document and went inside.</p>
+<p class="n">At nine-eleven, the intercom.</p>
+<p class="d">"The corrections are good."</p>
+<p>Click. That was all. But Lea, who had been holding a breath she hadn't been aware of holding, let it go so quietly she was almost certain no one heard it.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>The rule was established eleven days into her employment, on a Tuesday, at eleven in the morning.</p>
+<p>She had brought him the Bertrand contracts, placed them on his desk, and was turning to leave when he said, without looking up from what he was reading:</p>
+<p class="d">"Close the door."</p>
+<p>She did. Turned back. He set the document down and looked at her directly, in that way of his that felt like being given someone's full, unconditioned attention — uncomfortable not because it was hostile, but because it was so entirely without the usual social softening.</p>
+<p class="d">"I want to be clear about something,"</p>
+<p>he said. <span class="d">"About how this office functions. I don't allow the professional and personal to overlap. It creates complications I have no interest in managing. That is a principle I've maintained without exception."</span></p>
+<p>He said it the way people state facts they have decided are not negotiable. Lea observed, in the saying of it, a quality she couldn't quite name — something almost careful. As if he were saying it to himself as much as to her.</p>
+<p class="d">"I understand completely,"</p>
+<p>she said.</p>
+<p class="d">"Good,"</p>
+<p>he said. <span class="d">"Then we understand each other."</span></p>
+<p>He held her gaze for one precise beat, then returned to the Bertrand contracts. She walked back to her desk with her face entirely composed.</p>
+<p class="n">She sat down. Looked at her screen. And thought, with the specific clarity of someone who has just been told something important, that a man who needs to formally establish a rule about not mixing the personal and professional — on day eleven, unprompted, with the door closed — is a man who has already, on some level, begun to mix them.</p>
+<p>She was not naive. She was simply very precise about what she noticed.</p>`
+    },
+    {
+      title:"Chapter 3 \u2014 The Photograph",
+      cliff:"She was still at her desk when he came to the glass at eight-fifty, coat over his arm. He stopped. She didn\u2019t look up, but she felt him there \u2014 the particular specific quality of his attention, which she had learned to recognize the way you learn to recognize a particular kind of weather. He said her name. Just her name. And something in the way he said it \u2014 the slight pause before it, the way it came out quieter than his usual voice \u2014 made her chest do something she had been carefully not allowing her chest to do for three weeks.",
+      body:`<p>She found the photograph on a Thursday afternoon, in the archive room on the twenty-ninth floor, while looking for a file she had been sent to retrieve.</p>
+<p>It fell from a shelf. She picked it up automatically.</p>
+<p>A woman. Dark hair, light dress, laughing at something beyond the frame with the complete, unconsidered joy of someone who has not yet learned to be careful about happiness. And beside her, Alexander Moreau — three years younger, perhaps, something slightly less armored in his expression than the version of him she had been working with for three weeks. He was looking at her the way people look at things they are afraid of losing.</p>
+<p>On the back, in small, even handwriting: <em>Camille — July.</em></p>
+<p class="n">Lea put the photograph back in its box. Put the box on its shelf. Collected the file she had been sent for and took the elevator back to the thirty-second floor without looking at anyone in particular.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>She did what she knew she shouldn't do, which was search his name that evening. The results were professional and unrevealing — the curated architecture of a public life from which everything not strictly relevant had been carefully removed.</p>
+<p>On the fourth page, a society column from three years ago: <em>Alexander Moreau and fiancée Camille Deschamps attend the Beaumont Foundation gala.</em></p>
+<p>The same woman. And him — smiling in a way she had never once seen him smile in three weeks of working twelve feet from his office door.</p>
+<p>She searched Camille Deschamps. A social media presence that stopped abruptly, two years and four months ago.</p>
+<p class="n">Lea closed the laptop and sat in her kitchen for a long time. Outside, the city made its usual sounds. Inside, she was thinking about the way grief shapes people — not just their sadness, but their architecture. The way it settles into the structure of them and becomes indistinguishable from character. The careful stillness of a man who has built a rule about not mixing the personal and professional.</p>
+<p>The rule, she understood now, was not about her.</p>
+<p>It had existed long before she arrived.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>Something shifted, after that, in the quality of how she looked at him. Less wariness, and something closer to the specific understanding that comes from recognizing something you know the shape of from the inside.</p>
+<p>He noticed. Of course he noticed. He noticed everything.</p>
+<p>Three days after she found the photograph, he stopped at her desk at seven-thirty — the office empty, the others gone — and said, without any particular context:</p>
+<p class="d">"You've been different this week."</p>
+<p class="d">"I'm usually quiet,"</p>
+<p>Lea said carefully.</p>
+<p class="d">"Different from your usual quiet."</p>
+<p>She looked up at him. The floor-to-ceiling windows held the city behind him, lights against the dark, and he was standing there in his suit with his coat over his arm looking at her with the expression he sometimes wore when he had decided to say something and was still determining the exact words — direct, unhurried, slightly more present than his professional bearing normally allowed.</p>
+<p class="d">"Is there something I should be aware of?"</p>
+<p>he asked.</p>
+<p class="d">"No,"</p>
+<p>she said. <span class="d">"Everything is fine."</span></p>
+<p>He looked at her for a long moment.</p>
+<p class="d">"Good,"</p>
+<p>he said. And did not move toward the elevator.</p>
+<p class="n">The city glittered below them. The office held its particular late-evening silence. And Lea sat very still at her desk and thought about the difference between a man who is simply private and a man who has built privacy around a specific, named absence.</p>
+<p>And she thought about the rule.</p>
+<p>And she thought about the way he had said her name, just now, before asking if everything was fine — with a hesitation so small she might have imagined it, except that she was very precise about what she noticed, and she had not imagined it.</p>`
+    }
+  ]
+},
+{
+  id:1, title:"The Price of Betrayal", genre:"Revenge \u2022 Drama", readers:9841, freeChapters:3,
+  desc:"My husband and my sister. Two years of lies, hidden in plain sight. I waited until I knew everything. Then I took everything back.",
+  chapters:[
+    {
+      title:"Chapter 1 \u2014 The Message I Wasn't Meant to See",
+      cliff:"I didn\u2019t confront him that night. I made dinner. I smiled across the table at the man I had married and listened to him describe a meeting in Brussels and asked the right questions at the right moments. And underneath all of it, one thought, very quiet and very clear: I need to know how long. I need to know the full shape of this before I use it. I put him to bed. I sat at the kitchen table in the dark. And I began.",
+      body:`<p>It was a Tuesday in October, and I was home four days early from a conference in Lyon that had ended in the particular chaos of cancelled trains and rerouted travel, and I came through the front door of our apartment tired and slightly wet from the rain and already reaching for my phone to tell Daniel I was back.</p>
+<p>His phone was on the kitchen counter. Mine was in my bag.</p>
+<p>This is the irrelevant detail that changed everything: I reached for the wrong phone.</p>
+<p>I picked it up without thinking — we had the same model, had laughed about it at the shop when we'd bought them, a coincidence that had seemed, at the time, like one of the small rhymes of a life built around someone. I picked it up and the screen was already lit, already unlocked, and the message on it was already there.</p>
+<p class="n">Three sentences. I will not write them here. But they told me the name, and the name was the only thing I needed to understand everything that came after.</p>
+<p>I put the phone back exactly as I had found it. Exactly. The same angle, the same position relative to the edge of the counter. Then I went to the bathroom and ran the cold tap and stood with my wrists under it for a while, not crying, not shaking — simply standing, letting the cold water do its work, which was to make the present moment undeniable and specific.</p>
+<p>Then I went into the kitchen and started dinner.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>My sister Margaux is eighteen months younger than me and has always been what our family called <em>the beautiful one</em> — a designation so early and so consistently applied that neither of us had ever thought to examine it. I was clever. She was beautiful. These were the rooms we had been assigned in the architecture of our family, and we had lived in them so long we had forgotten they were assignments.</p>
+<p>She had our mother's ease with people, her way of making a room warm simply by being in it. I had our father's precision — the preference for understanding things thoroughly rather than experiencing them instinctively. We had always understood each other in the specific, honest way of sisters who have survived the same childhood and emerged as different people. I had never, in twenty-eight years, believed she would do this.</p>
+<p class="n">That was my first and most significant mistake.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>Daniel came home at seven-thirty. He kissed me in the kitchen, expressed surprise and pleasure at my early return, and sat down at the table looking like the man I had married — warm, present, asking about the conference with what seemed like genuine interest.</p>
+<p>I watched him and felt, under the extraordinary effort of performing a normal evening, something I had not expected: not grief, not rage, not the shattering thing I might have predicted if someone had described this scenario to me in the abstract. Something quieter. Something that sat very still in my chest and looked at him with clear, cold eyes and thought: <em>I need to know everything before I do anything at all.</em></p>
+<p>Two years building a consulting company from nothing had taught me that the most dangerous thing you can do when you have leverage is use it before you understand its full weight.</p>
+<p class="d">"Brussels sounds complicated,"</p>
+<p>I said. <span class="d">"Tell me everything."</span></p>
+<p>He told me. I listened. I smiled in the right places. And when he went to bed, I sat at the kitchen table in the dark with a notebook and began, methodically and without drama, to catalogue everything I knew.</p>`
+    },
+    {
+      title:"Chapter 2 \u2014 The Architecture of a Lie",
+      cliff:"The lawyer looked up from the document and said: \u2018Sign here, and the company reverts entirely to your sole ownership. He retains nothing.\u2019 My hand was perfectly steady. Outside her window, forty-two floors below, the city went about its ordinary Tuesday. I thought of the wedding photograph. I thought of Margaux in her seat at the back. I thought of two years of dinners across that kitchen table. Then I picked up the pen.",
+      body:`<p>The first call I made was to Hélène Marchand, a lawyer recommended to me by a colleague who described her in a single sentence: <em>she wins.</em></p>
+<p>Hélène was fifty-three, dressed with the spare elegance of someone who has long since stopped trying to impress and started simply being impressive, and she listened to me with the focused, non-reactive attention of someone who has heard every version of this story and found some of them instructive.</p>
+<p>She found mine interesting. I could see her recalibrating as I spoke.</p>
+<p class="d">"What outcome are you looking for?"</p>
+<p class="d">"Everything,"</p>
+<p>I said. <span class="d">"The company. The apartment. The house in Burgundy. I want my life back — the life I built while he was busy dismantling it."</span></p>
+<p class="d">"Tell me about the company,"</p>
+<p>she said. And smiled, slightly, the way people smile when they suspect they are going to enjoy a case.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>The company was what they had forgotten about. That was the thing about Daniel — he was visible in ways I was not, charming in ways I deliberately wasn't, the kind of man people remembered from parties and mentioned in the same sentence as the company's name. It was easy to forget that the company had been mine first. That I had spent four years building it from a freelance consulting practice operating out of a shared office into something with twelve employees and three anchor clients, and that Daniel had joined eighteen months in, when I needed a head of operations and he'd been between things and I'd thought, with the confident generosity of someone who believes in partnership, that combining our energies made every kind of sense.</p>
+<p>I had never transferred the founding shares.</p>
+<p class="n">There had always been a reason to delay — the wedding, the first year, a restructure, a particularly demanding client — and eventually the delay had become simply the way things were, unremarked, one of those administrative loose ends that successful people accumulate and mean to address and don't.</p>
+<p>It was the luckiest administrative failure of my life.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>Eight months. That was how long it took to understand the complete geometry of what they had done.</p>
+<p>Eight months of being the wife who suspected nothing, the sister who loved unconditionally, the professional who kept her composure under all circumstances. Eight months of having dinner with Daniel and asking about his day and listening with apparent attention while underneath all of it, something in me was becoming, very quietly, entirely different.</p>
+<p>I was not bitter. That is what surprises people most, when I tell them this story. They expect bitterness, and there was none. What there was instead was a kind of pure, clarifying purpose — the feeling of being very good at something that matters, of applying your best capabilities to a problem that deserves them.</p>
+<p>I had always been good at understanding the full shape of a situation before anyone else in the room had mapped its edges.</p>
+<p class="n">What Daniel had never understood, in four years of marriage, was that this quality does not sleep. It does not take evenings off or suspend itself for the convenience of love. I had always seen more than I said. I had always known more than I showed. He had mistaken my quietness for limitation.</p>
+<p>That was his most consequential mistake.</p>`
+    },
+    {
+      title:"Chapter 3 \u2014 The Day I Became Someone New",
+      cliff:"Margaux called three times that evening. On the fourth call I answered. I told her I wasn\u2019t angry anymore. I told her that the anger had been real, and that it had lasted a long time, and that I was done with it now. \u2018Then what are you?\u2019 she asked. Her voice was very small. I looked out at the garden in the early dark and thought about it. \u2018Free,\u2019 I said. And meant it in a way I hadn\u2019t expected.",
+      body:`<p>I served Daniel with the divorce papers on a Monday morning. At the office. In front of twelve people who had all, at various points, believed in the version of our marriage that we had presented to the world.</p>
+<p>I chose the office deliberately. Not out of cruelty — I want to be precise about this — but out of a conviction that the thing had been done publicly enough that its ending deserved witnesses. He had built his professional credibility substantially on being my husband in a company that was substantially mine. It seemed correct that the correction should happen in the same space.</p>
+<p>He was at the coffee machine when I walked in. He turned, smiled — still so easy, still the same smile — and then saw the envelope in my hand and something changed in his face.</p>
+<p class="d">"Sophie—"</p>
+<p class="d">"You'll want to read it carefully,"</p>
+<p>I said. <span class="d">"Particularly section seven, which pertains to the company shares. Hélène has written it very clearly."</span></p>
+<p>The room around us had the particular stillness of twelve people exercising extraordinary restraint. Daniel looked at the envelope. Looked at me. I watched the recalibration happen — the moment he understood that this was not what he had anticipated, that the woman standing in front of him was not the woman he had spent four years mapping.</p>
+<p class="d">"We should discuss this privately,"</p>
+<p>he said. His voice carefully level.</p>
+<p class="d">"We've had four years of privately,"</p>
+<p>I said. <span class="d">"I'm done with private."</span></p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>It was finished, legally, in eleven weeks. Hélène described this as rapid, for proceedings of this complexity. I described it simply as done.</p>
+<p>The apartment was mine. The company was mine. The house in Burgundy I sold, because it had been a wedding gift from his parents and I wanted no more connection to the story of that marriage than was strictly necessary.</p>
+<p>The money from the house I put into expanding the company, which in the eighteen months that followed grew by forty percent. I hired a new head of operations — a quiet, meticulous woman named Claire who did the job better than Daniel had ever done it and did not require managing beyond the work itself.</p>
+<p class="n">Margaux and I did not speak for seven months. When we did — at our mother's birthday dinner, where avoiding each other would have required a level of theatre neither of us was prepared to perform — it was stilted and careful and true in the way only stilted and careful conversations can be.</p>
+<p>We were not what we had been. I did not expect us to be. What we were now was two women who knew the exact shape of what had happened between them and were, both of us, learning to live in its aftermath.</p>
+<p>That, I thought, was honest. More honest, perhaps, than much of what had come before.</p>
+<p class="d">"Are you alright?"</p>
+<p>she asked me, in the kitchen, away from the others.</p>
+<p>I thought about the question. About the company, which was growing. About the apartment, which was mine in the way that things are yours only when you have not divided them with anyone. About the particular, unexpected quality of a life that you have reclaimed.</p>
+<p class="d">"Better than I've been in years,"</p>
+<p>I said.</p>
+<p class="n">She looked at me for a long moment. I let her look.</p>
+<p>It was the truth. That was the part neither of them had understood — that in taking what they thought they were taking, they had handed me back to myself.</p>`
+    }
+  ]
+},
+{
+  id:2, title:"The Billionaire's Hidden Wife", genre:"Billionaire \u2022 Secret", readers:11205, freeChapters:3,
+  desc:"A contract. A secret. A man who swore it was only business. A woman who knew from the beginning that it wasn't.",
+  chapters:[
+    {
+      title:"Chapter 1 \u2014 The Terms",
+      cliff:"The car pulled away from the ceremony. His lawyer and mine had left in separate taxis. We were alone for the first time in the formal sense \u2014 husband and wife, legally, in a car headed toward a house that was now technically mine for twelve months. He looked out the window at the city and said, without turning: \u2018I should tell you that I don\u2019t expect anything from this arrangement beyond what the contract specifies.\u2019 \u2018I understood that,\u2019 I said. A pause. \u2018I want to make sure the residence arrangement is clear. You have the guest suite.\u2019 \u2018I understood that too.\u2019 He finally turned from the window. In the dark of the car, something moved through his expression that I was not sure I was meant to see.",
+      body:`<p>The contract was forty-one pages long and had been drafted by a firm whose letterhead alone communicated that this was not the sort of arrangement they handled routinely.</p>
+<p>I read it twice. Once quickly, for the shape of it. Once slowly, for the weight.</p>
+<p>One year of legally documented marriage. Public appearances as required. Discretion absolute. In exchange: ten million euros on the day of signing, and five million more upon the marriage's legal dissolution — contingent on my full and timely departure from his life, his property, and all associated interests.</p>
+<p>Disappear. Take the money. Disappear completely.</p>
+<p class="n">I put the contract on the kitchen table of my small apartment and looked at it for a long time. Then I thought about my mother, who was in hospital with a diagnosis that had arrived in the same week as three other things that required more money than I had. I thought about the bill I had put face-down on the counter because looking at it directly cost something I didn't have to spend.</p>
+<p>I thought about being twenty-nine years old and very tired in the way that comes not from one crisis but from the sustained arithmetic of a life spent covering a gap that keeps widening despite everything.</p>
+<p>I signed.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>I had prepared for Marcus Chen the way you prepare for a difficult interview — researching the man, the company, the context, building a clear internal picture of who I would be walking into a room to meet. The profiles described him as private, precise, someone who had built two companies and sold them for figures that made journalists reach for multiple adjectives. The photographs showed a man who had the unhurried certainty of someone for whom professional success had long since ceased to be the interesting question.</p>
+<p>None of the preparation accounted for the fact that he was, in person, significantly harder to look at than his photographs suggested.</p>
+<p>This was the first of several things I had not planned for.</p>
+<p>He was already in the lawyer's office when I arrived. He stood when I entered — a small courtesy, unremarkable, but I noted it. He looked at me with an expression of careful neutrality that I recognized, having practiced it myself, as the expression of someone managing their reaction to something they had not quite predicted.</p>
+<p class="d">"Isabelle,"</p>
+<p>he said. My name, as if testing its weight.</p>
+<p class="d">"Marcus,"</p>
+<p>I said. Because he had, in the first communication through the lawyers, asked to be called that, and it seemed important to establish from the beginning that I paid attention to what I was told.</p>
+<p>He looked at me for a moment more, then said: <span class="d">"If we're doing this, we should at least use first names. It will be easier to be convincing."</span></p>
+<p class="n">The most practical thing anyone had ever said to me. And it made something in my chest feel strange in a way I was not prepared to examine in a lawyer's office at ten in the morning.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>The wedding was a civil ceremony, seven minutes long, with two witnesses and no flowers and a dinner afterward at a restaurant where everything was very good and the conversation was the conversation of two people who are performing ease and doing it quite well.</p>
+<p>He was attentive in the considered way of someone who has thought about what attentiveness looks like and is producing it deliberately. I matched him. We were both professional about it.</p>
+<p>In the car home, he told me about the guest suite. I told him I had understood the arrangement. He told me again, slightly differently, about the guest suite. I realized, watching him, that he was not being cold — he was being careful in the way of someone who has been careless before and paid for it and decided that carefulness was the only rational response.</p>
+<p class="n">I said: <span class="d">"Marcus. I signed the contract. I read it twice. I know exactly what this is and what it isn't. You don't have to manage my expectations — they are already exactly where they should be."</span></p>
+<p>He looked at me in the dark of the car. Outside, Paris passed the windows in its particular beautiful indifference.</p>
+<p class="d">"Good,"</p>
+<p>he said. And something in the word — some fraction of relief he hadn't quite contained — told me that this, at least, was genuine. That the carefulness wasn't cruelty. That something in him was, despite all the precision and the contract and the guest suite, already more complicated than the arrangement was supposed to allow.</p>`
+    },
+    {
+      title:"Chapter 2 \u2014 Learning Someone",
+      cliff:"His business partner\u2019s wife leaned across the dinner table and said, quietly, as the men talked: \u2018He\u2019s different with you. I\u2019ve known Marcus for six years and I have never seen him look at anyone the way he looks at you.\u2019 I smiled and said something gracious. But the words followed me home. That night I lay in the guest suite and thought about the way he had looked at me across the table when he thought I wasn\u2019t watching. I thought about the look she had described. I thought about the fact that I was not performing when he looked at me that way. That was the problem.",
+      body:`<p>The house was beautiful and entirely indifferent to my presence in it.</p>
+<p>Six bedrooms. A library that ran the full length of the second floor. A kitchen that communicated, in its design and equipment, that someone had taken cooking seriously as a form of intelligence rather than mere sustenance. I walked through it on the first morning feeling the specific alienation of a person in a space that has been arranged around someone else's life and does not know what to do with a stranger.</p>
+<p>Marcus was in the kitchen when I came down. Already dressed, already fully present in that way of his, reading something on his phone with the quiet, self-sufficient absorption of a man for whom six AM has always been productive rather than punishing.</p>
+<p>He looked up. Said good morning with the pleasant courtesy of a houseguest who is glad to have you but hasn't yet figured out the rhythm.</p>
+<p>We both looked at the coffee machine at the same moment.</p>
+<p>He moved first. Made two cups without asking how I took it. Set mine on the counter with a questioning look.</p>
+<p class="d">"Black is fine,"</p>
+<p>I said.</p>
+<p>A brief expression — not quite amusement, but in the vicinity.</p>
+<p class="d">"I had you as milk, no sugar."</p>
+<p class="d">"Is that in the contract somewhere?"</p>
+<p>It came out before I could decide about it. He looked at me for a moment and then — and I would return to this moment with the frequency of something that matters — he smiled. Small, brief, entirely unguarded. The smile of someone surprised into genuine amusement, which is categorically different from the smile of someone who has decided to be charming.</p>
+<p class="d">"No,"</p>
+<p>he said. <span class="d">"That one I guessed."</span></p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>The first public event was three weeks in — a foundation dinner, formal, large, the kind of room that required a specific kind of presence. A dress appeared in my wardrobe the day before, dark green silk, cut with the understated precision of something very expensive. No note. Just there.</p>
+<p>I came downstairs and found him waiting in the entrance hall. He looked at me and something happened in his expression — controlled immediately, managed back into neutrality before it fully formed, but I had already seen it.</p>
+<p class="d">"The dress works well,"</p>
+<p>he said. Deliberately level.</p>
+<p class="d">"Thank you,"</p>
+<p>I said, with equivalent deliberateness. <span class="d">"The dress returns the compliment."</span></p>
+<p class="n">He looked at me for a moment with the expression I was beginning to recognize as recalibration — the adjustment he made when something was different from what he'd expected. Then he smiled again, briefly, and we went to the car.</p>
+<p>In the car he briefed me about the evening with the focused efficiency of someone running a pre-meeting. Who mattered, what relationships were in play, the story we were telling and how to tell it consistently. I listened and noticed how good he was at this — the performance of a life — and how underneath the competence there was something that looked, if you were paying attention, like exhaustion. As if the performance had been running for a long time and the effort of it had become invisible only through repetition.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>At the dinner I was — I am being honest about this — excellent.</p>
+<p>I had always been able to read a room. Had developed it young, in a household where the emotional weather changed without warning and the ability to recalibrate quickly was a form of survival, not a social skill. I understood what the evening needed: not performance, exactly, but a particular kind of ease. The ease of a woman who is precisely where she has chosen to be.</p>
+<p>Twice during the evening Marcus put his hand at the small of my back — a gesture for context, for the room, I understood this completely — and twice I felt it as something that required more composure to receive than it should have.</p>
+<p class="n">The second time, he left his hand there for longer than the occasion required. I did not move away. I told myself this was part of the performance.</p>
+<p>I was beginning to understand, sitting at that table in the candlelight with his hand warm at my back, that some performances have a way of becoming true.</p>`
+    },
+    {
+      title:"Chapter 3 \u2014 What the Contract Didn't Cover",
+      cliff:"He came to my room at two in the morning. I heard the knock and sat up and my heart did something entirely inconvenient. I opened the door. He was still dressed \u2014 he had not slept. He looked at me in the way he looked at things he had decided about, and said: \u2018I need to tell you something. About why I actually needed someone to do this. Not the version I told the lawyers.\u2019 I leaned against the door frame. Outside, the city was quiet. \u2018Alright,\u2019 I said. \u2018Tell me the real version.\u2019",
+      body:`<p>She had been Linh Chen until two years and seven months ago, when she died of something swift and absolute that left Marcus with a house full of her things and a life that had been entirely organized around a shared future and no longer knew what to organize itself around instead.</p>
+<p>I learned this on a Sunday evening, in the library — my library, I had colonized it completely by month two — when a photograph fell from behind a book I was reaching for and I caught it and turned it over and saw her.</p>
+<p>Laughing. A garden. The specific, unselfconscious radiance of a person photographed in happiness rather than for documentation.</p>
+<p>On the back: <em>Linh.</em></p>
+<p class="n">I sat down with the photograph in my hands and thought about the contract, and the guest suite, and the rule about the professional and the personal that Marcus had never quite stated but had communicated clearly through his behavior — the carefulness, the controlled distance, the way he was present and warm and yet always managing a margin between himself and everything.</p>
+<p>I thought about what it takes to arrange your life so that no one can get close enough to cost you anything again.</p>
+<p>I put the photograph back and sat in the library for a long time with a book I wasn't reading, feeling, underneath the professional architecture of our arrangement, the specific weight of understanding someone.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>I asked him about her directly. This was, I acknowledged, a deviation from the contract's spirit, which was for us to be convincing in public and courteous in private and to make no demands on each other beyond what was specified.</p>
+<p>But it was a Sunday evening in month four, and we had just finished dinner, and he was at the sink, and something in the quality of the evening made me decide that the space between us had been managed long enough.</p>
+<p class="d">"Who is Linh?"</p>
+<p>His hands stilled on the tap.</p>
+<p>A long pause. He turned off the water. Turned around. He looked at me with an expression I hadn't seen before — not the controlled neutrality, not the professional warmth. Something that had been held in place for a long time by sheer force of will, and was now, very slightly, not being held.</p>
+<p class="d">"My wife,"</p>
+<p>he said. <span class="d">"My first wife. She died."</span></p>
+<p>The kitchen was very quiet. Outside, the city made its usual sounds.</p>
+<p class="d">"The arrangement,"</p>
+<p>he said, after a moment, <span class="d">"was partly about her family. They needed to see — they needed evidence of a life continuing. That I had not simply stopped."</span></p>
+<p class="d">"And you couldn't do it with someone who—"</p>
+<p class="d">"No,"</p>
+<p>he said. Flat, certain. <span class="d">"That would have been worse."</span></p>
+<p class="n">I understood this with immediate precision. The specific logic of choosing a stranger for grief work: so that no one you love has to watch you perform recovery. So that the person beside you has no history, no claims, no grief of their own about who you used to be.</p>
+<p>He came away from the counter. Refilled his glass. Stood beside me, not quite close enough to be intentional and not quite far enough to be indifferent.</p>
+<p class="d">"You've been,"</p>
+<p>he said, slowly, <span class="d">"different from what I expected."</span></p>
+<p class="d">"In what way?"</p>
+<p>He was quiet for a moment, looking at his glass.</p>
+<p class="d">"I expected someone who needed the money and would play the part adequately. I didn't expect someone who—"</p>
+<p>He stopped.</p>
+<p class="d">"Who what?"</p>
+<p class="n">Another silence. Outside, a siren moved through the city and faded. Inside, the kitchen held its breath.</p>
+<p class="d">"Someone who actually sees me,"</p>
+<p>he said at last. Very quietly. As if he hadn't said it aloud before. As if saying it was the decision he had been standing at the edge of for a long time.</p>
+<p>I looked at him. He looked back. And in the space between us, in the quiet of the kitchen and the arrangement we had agreed to and the seven months remaining on the contract, something shifted — not with drama, not with declaration, but with the specific, undeniable weight of two people acknowledging, at the same moment, that they have both been pretending about something important.</p>`
+    }
+  ]
+},
+{
+  id:3, title:"Twin Sisters, One Love", genre:"Family \u2022 Identity", readers:7632, freeChapters:2,
+  desc:"We looked identical. We were entirely different. She got everything I quietly wanted. Then an accident made us strangers to ourselves.",
+  chapters:[
+    {
+      title:"Chapter 1 \u2014 The Beautiful One",
+      cliff:"I woke in the hospital room to a nurse saying \u2018Margot, you\u2019re back with us.\u2019 My name is Elise. I opened my mouth to correct her and then stopped. Because my mother was in the room \u2014 my mother who has known us apart since we were hours old, who could identify us in the dark by the way we breathe \u2014 and my mother was looking at me with the relief of someone who has been told that the right daughter is going to be fine. I did not say anything. I looked at the ceiling. And I understood, slowly and then all at once, that something had happened that was much larger than an accident.",
+      body:`<p>We were born eighteen minutes apart, and people spent the next twenty-four years asking us to explain ourselves.</p>
+<p>The question was always the same: how are you so different? As if identical genetics were a promise that the environment had failed to keep. As if we had somehow not gotten the memo about being the same person.</p>
+<p>My sister Margot had our mother's way of being in a room — open, warm, magnetically present in a way that made people turn toward her without understanding why they were doing it. She laughed easily and meant it. She was the kind of person strangers felt they already knew.</p>
+<p>I was the other kind. I liked understanding things. I liked the particular satisfaction of a problem solved cleanly, an argument built correctly, a piece of writing where every sentence earned its place. I was not cold — I want to be clear about that — I was simply interior, in the way of people who do their most important thinking somewhere others can't see.</p>
+<p>We loved each other in the specific, unsentimentalized way of sisters who have been through things together. We did not require each other to be different from what we were.</p>
+<p class="n">And then she got Julien.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>I met Julien Lefèvre in the university library on a Thursday in October, which was where I spent most of my time and where people who wanted to find me knew to look. He sat down across from me and asked, without preamble, whether I knew anything about load-bearing principles in nineteenth-century Haussmann construction.</p>
+<p>I did. Quite a lot, actually.</p>
+<p>We talked for two hours. He came back the next day, and the one after that, and within two weeks it was simply established fact that we would be at the same table at the same time on certain mornings, which was — I recognized it even then, recognized it and held it close and did nothing whatsoever with it — the quietest possible version of falling in love.</p>
+<p>I didn't tell Margot. This was unusual; we told each other everything. But I held this one privately for a while, turning it in my hands, uncertain what it was and protective of its uncertainty.</p>
+<p>When I finally brought him to a dinner with friends and introduced them, I watched Margot look at Julien with the brightness that was simply how she looked at things she found interesting — warm, genuine, entirely without guile — and watched him look back at her the way everyone looked at Margot when they first understood what she was.</p>
+<p class="n">I said nothing. I had no language yet for what I was feeling, or I had the language and was refusing to use it. Six months later they were together. She told me at breakfast, gently, the way you tell someone something you know will hurt them and have prepared for as carefully as you can.</p>
+<p class="d">"I know this is complicated,"</p>
+<p>she said.</p>
+<p class="d">"It isn't,"</p>
+<p>I said. The most complete lie I had ever told, and in some strange technical sense also true: I had never named it, never claimed it, and what you have never claimed cannot be taken.</p>
+<p>I watched them be happy for two years. I was, I believe, a genuinely good sister about it. I came to their dinners and asked about their holiday in Portugal and felt, consistently and quietly, the low-level ache of someone living inside a story that is almost but not quite their own.</p>
+<p>And then the accident happened.</p>
+<p>And the story became something else entirely.</p>`
+    },
+    {
+      title:"Chapter 2 \u2014 The Mistake That Changed Everything",
+      cliff:"On the sixth day, a message appeared on the phone they\u2019d brought me \u2014 my phone or Margot\u2019s, the same model, impossible to tell from the wreckage. Six words, from a number I didn\u2019t recognize: \u2018I know you\u2019re not her.\u2019 I read it four times. Then typed: \u2018Who is this?\u2019 Three minutes passed. Then: \u2018Someone who was watching when it happened. When you\u2019re ready to know the rest \u2014 I\u2019m here.\u2019 I sat very still in the hospital bed with the city grey outside the window. Julien was coming at four. He had been coming every day, holding the hand of a woman he believed was his girlfriend. I had been letting him.",
+      body:`<p>The accident happened on a Tuesday in November on a road I had driven many times. I don't remember it. The brain withholds these things, apparently, as a form of consideration.</p>
+<p>What I know, assembled gradually from what others told me: two cars, a dark road, rain, a collision that left both drivers injured and both cars destroyed. One woman had walked away with minor injuries and considerable shock. The other was me, in a hospital bed attached to things that beeped and monitored my continuing presence in the world.</p>
+<p>I was going to be fine. The doctors said this clearly and repeatedly. Fine, with time and rest and the kind of patience recovery requires.</p>
+<p>The first indication that something was wrong was the nurse saying "Margot, you're back with us," and me opening my mouth to say that wasn't my name.</p>
+<p>And then seeing my mother.</p>
+<p class="n">My mother has been able to tell us apart since we were hours old. She has told us this story hundreds of times — how she knew us by some quality of presence that had nothing to do with the physical, how she could identify us in the dark, in crowds, at distances that made it objectively impossible. She has always known.</p>
+<p>She was looking at me with the specific, total relief of someone who has been told their right daughter is going to be fine. The expression of a woman whose love has a precise name, and who is confident she is in the presence of the person whose name it is.</p>
+<p>I said nothing. Looked at the ceiling. Let my mother hold my hand.</p>
+<p class="d">"We were so frightened,"</p>
+<p>she said.</p>
+<p class="d">"I know,"</p>
+<p>I said. My voice. Margot would have said the same words the same way. I knew this with the absolute intimacy of twenty-four years of being her other self.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>It took me four days to understand the shape of it completely.</p>
+<p>Four days of listening carefully, of asking indirect questions, of building the picture from available information the way I always built anything: from the edges inward, from the known toward the unknown, without rushing the conclusion.</p>
+<p>Two accidents. The same road. Both women dark-haired, alone, in similar cars. The woman who had walked away from the second accident had been taken to a different hospital, treated, and discharged. She had given a name at the admissions desk.</p>
+<p>She had given my name.</p>
+<p class="n">I lay in the hospital bed and thought about Margot. About where she was and whether she was safe and whether she had done this deliberately, in shock, or by some mechanism I didn't yet understand. I thought about what it meant that she was somewhere in this city being me — living in my apartment, perhaps, going to my work, reading my messages.</p>
+<p>And I thought about Julien, who had come every day to sit beside me and hold my hand and talk about things I had no memory of. Weekends and restaurants and the trip to Lyon they had planned for December. He was here, every day, for Margot.</p>
+<p class="n">And every day, I let him come. I held his hand. I listened to the things he said with the specific, concentrated attention of someone absorbing the details of a life that was almost but not quite their own. It was the most honest dishonesty I had ever committed. I told myself I needed to understand more before I disrupted anything. I told myself I was gathering information.</p>
+<p>Both of these things were true.</p>
+<p>Also true: I was not entirely ready to give this up. This particular daily proof that someone was coming for me, specifically, that someone's face changed when they saw me awake and well. Even if the name they had for me was wrong.</p>
+<p>That part I was less willing to examine directly.</p>`
+    }
+  ]
+},
+{
+  id:4, title:"Midnight in Monaco", genre:"Luxury \u2022 Obsession", readers:6103, freeChapters:2,
+  desc:"She came to forget someone. He came to find her specifically. Neither of them was ready for what starting over actually meant.",
+  chapters:[
+    {
+      title:"Chapter 1 \u2014 An Arrival",
+      cliff:"At the bar, at midnight, I turned from the view to find him watching me from the other end of the room. Not the way men watch women at bars, taking inventory \u2014 something more specific than that. The look of someone who has found what they were looking for and is now deciding what to do about it. \u2018You look like someone who came here to put distance between yourself and something,\u2019 he said, when he sat beside me. \u2018Doesn\u2019t everyone in Monaco?\u2019 I said. He smiled. \u2018Not like you.\u2019",
+      body:`<p>Clara said: <em>go. Just go. You need to be somewhere that doesn't know your story.</em></p>
+<p>Clara had a friend with an apartment above Monaco's port, empty for three weeks in August. Clara arranged everything before I had decided to say yes, which was, I had come to understand over fifteen years of friendship, simply how Clara operated. She saw what you needed before you did and then created the conditions for it. It was occasionally irritating and unfailingly correct.</p>
+<p>I went.</p>
+<p>The apartment was pale-walled and high-ceilinged with a balcony that faced the port directly — the yachts moored in flat, glittering rows, lights on the water, the specific quality of a place that has arranged itself entirely around the display of privilege and doesn't bother to apologize for it. I stood on the balcony the first evening with a glass of something cold and watched the sun go down over the Mediterranean and felt, for the first time in four months, something almost adjacent to peace.</p>
+<p>Then my phone buzzed — a message from Thomas — and the peace evaporated entirely.</p>
+<p class="n">I turned the phone face-down on the balcony railing and looked at the sea instead. The sea was indifferent and very beautiful. It had been this indifferent and beautiful since long before Thomas, and would continue to be so long after, and this was genuinely, if abstractly, comforting.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>Thomas and I had been four years. I want to be careful about how I describe this, because the careless version — the version where he was wrong and I was wronged — is not what happened. What happened was more ordinary and more painful: two people who had loved each other in one configuration of their lives and gradually, then completely, become the wrong people for each other in the configuration that followed. No villain. No single rupture. Just the slow accumulation of evidence that the future you had planned was not the future either of you actually wanted.</p>
+<p>He was a good man. We were a bad fit, in the end. The sadness of it was the precise sadness of something real that didn't work, which is categorically different from the sadness of something that was never real at all.</p>
+<p>I was trying to make that distinction meaningful. It was taking longer than I had expected.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>The apartment's owner arrived on my fifth day, which had not been part of the arrangement Clara had described but was, he assured me apologetically, entirely his fault — a change of schedule, a deal that had concluded early, he hadn't wanted to put me out of the place. His name was Philippe; he was charming in the easy way of people who have always been charming and have stopped noticing; and he arrived with a friend from London named Luca Conti who shook my hand on the terrace and said, with the uncomplicated frankness of someone who considers unnecessary indirection a waste of time:</p>
+<p class="d">"Clara mentioned you were here. She said you needed somewhere quiet."</p>
+<p class="d">"Clara talks too much,"</p>
+<p>I said.</p>
+<p class="d">"She cares about you,"</p>
+<p>he said. As if this were self-evidently the entire answer.</p>
+<p class="n">He was from Milan. He had the manner of someone for whom being fully present in a conversation was not a performance but simply the natural state of a person who finds other people genuinely interesting. He asked specific questions and remembered what you said. He did not fill silences with noise.</p>
+<p>By the end of dinner — four hours, a restaurant by the port that was nothing famous and entirely excellent — I had forgotten to be sad about Thomas for several consecutive hours. This was the first time that had happened in four months.</p>
+<p>I noted it. Filed it carefully. Did not, at that point, do anything further with it.</p>`
+    },
+    {
+      title:"Chapter 2 \u2014 What Philippe Told Me",
+      cliff:"He was in the kitchen making coffee when I came downstairs and said his name and he turned and I saw immediately that he already knew what I was about to say \u2014 that Philippe had told me, and that he had known Philippe would eventually tell me, and that he had let it happen rather than telling me himself for reasons he was now going to have to explain. \u2018How long were you going to let me not know?\u2019 I asked. He was quiet for a moment. Then: \u2018I was going to tell you tonight. I had decided.\u2019 \u2018Why not day one?\u2019 He looked at me steadily. \u2018Because on day one you would have looked at me the way everyone looks at me when they know. And I wanted one week of being looked at differently.\u2019",
+      body:`<p>We settled into something over the following days — the three of us, and then increasingly the two of us, as Philippe moved through his Monaco obligations with efficient, affectionate busyness and Luca and I found that we had, without planning it, become a kind of daily fixture for each other.</p>
+<p>We swam in the mornings before the beach filled. We ate at his places — small, unfamous, requiring knowledge to find. In the afternoons I read or sat in the particular Monaco light and did nothing, which I was getting better at, and he worked on something he described simply as a translation project, which I did not press him on, content with the fact that he was there and quiet and his being there was somehow less like company and more like weather — simply the condition of the day.</p>
+<p>In the evenings we talked. This was the thing I did not expect and was not prepared for: how much there was to say. About work and its disappointments and its occasional profound satisfactions. About families and the specific forms of damage they transmit across generations while believing themselves to be transmitting love. About the difference between the life you plan and the one you end up building.</p>
+<p>He was a good listener in the particular sense of someone who remembers what you said yesterday and asks about it today. He asked questions that felt like genuine interest — the kind of questions that can only be asked if you have been paying attention.</p>
+<p class="n">I told him about Thomas one evening, on the terrace, in the flat way I was beginning to tell him things — without the managed version, without the edits. He listened without offering judgments. When I finished he said: <span class="d">"It sounds like something real that stopped working. That's harder than something that was never real."</span></p>
+<p class="d">"Everyone keeps trying to make it simpler,"</p>
+<p>I said.</p>
+<p class="d">"People don't know what to do with uncomplicated grief,"</p>
+<p>he said. <span class="d">"They want a villain. It's easier."</span></p>
+<p>I looked at him. Thought about how strange and specific it was to feel known — genuinely seen — by someone I had known for six days.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>On the ninth evening, on the balcony, late, he kissed me.</p>
+<p>We had been in comfortable silence, the kind that had become, between us, a form of fluency. He said something about the way the boats moved at night and I laughed and when I turned back from the water he was close in a way that was entirely clear about what it meant, and I looked at him and thought: <em>yes. Obviously. Yes.</em></p>
+<p>A careful kiss. Brief. The kind that asks a question rather than answers one.</p>
+<p class="d">"I didn't come here for this,"</p>
+<p>I said. Because it was true and because I thought he should know it.</p>
+<p class="d">"I know,"</p>
+<p>he said.</p>
+<p class="d">"I'm not sure I'm ready—"</p>
+<p class="d">"I know that too."</p>
+<p class="n">The patience in it — the unhurried, undemanding patience of someone who is genuinely not in a hurry — was, paradoxically, precisely what made me stop managing the distance between us.</p>
+<p>I fell asleep that night with the Monaco dark coming through the open window and something warm and cautious in my chest that was entirely different from the grey nothing of the preceding months.</p>
+<p>I woke up knowing I needed to ask Philippe about Luca Conti-Ferrara. Because he had been introduced to me simply as Luca. Because he had a translation project. Because he had the ease of someone who had stopped needing to prove anything, which was, I now understood, a quality that appeared in two very different kinds of people: those who had genuinely stopped needing to prove anything because they never had to, and those who had genuinely stopped needing to prove anything because they had already proved everything there was to prove.</p>
+<p>I had been, I realized, not paying attention to which kind he was.</p>`
+    }
+  ]
+},
+{
+  id:5, title:"The CEO's Secret Son", genre:"Secret Child \u2022 Drama", readers:8891, freeChapters:2,
+  desc:"She never told him. Three years of carefully not telling him. Then he walked through the wrong door on the wrong Thursday and everything ended.",
+  chapters:[
+    {
+      title:"Chapter 1 \u2014 The Wrong Thursday",
+      cliff:"He stood at my reception desk on a Thursday morning when Th\u00e9o was holding my hand and eating a biscuit, and he turned from the desk when he heard us come through the door, and his eyes found mine first, the way they always had, and there was one moment \u2014 very brief, one full second, perhaps two \u2014 where everything was simply the present moment and nothing had implications yet. And then he looked down. And I felt it across the room: the precise moment he understood. He looked back up at me. I looked back at him. Neither of us said anything. The reception desk was very quiet. Th\u00e9o was still eating his biscuit, entirely indifferent to the particular silence that had just descended on every version of my life.",
+      body:`<p>The thing about secrets is that they have a weight. Not the dramatic weight of guilt — that is something else, something that peaks and subsides. The weight of a secret is quieter and more constant: the weight of a fact that exists in only one person's mind, of a truth that requires continuous, daily maintenance to keep from becoming visible.</p>
+<p>I had maintained mine for three years and four months. I was, I believed, quite good at it. Good enough that it had become, like most sustained efforts, simply the normal texture of my days — present, managed, unremarkable.</p>
+<p>What I had not accounted for was a Thursday morning when Théo's childcare fell through and I had a nine o'clock meeting that couldn't move and the only solution was to bring him to the office and manage both simultaneously, which was the kind of improvisation you become expert at when you are raising a small person largely alone.</p>
+<p>He was three and a half. He had a set of architectural pencils from my mother and a biscuit from the kitchen and the entirely self-sufficient contentment of a child who is comfortable in adult spaces and requires only that they be given interesting things to do.</p>
+<p>I had him by the hand when we came through the lobby door.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>Raphael Dumas and I had been — I have never found an adequate word for what we were. Not together, precisely, because together implies agreements and futures that we did not have. Four months in the same city, in each other's company consistently and with increasing specificity, with all the texture and intimacy of something serious and without the formal declaration of it.</p>
+<p>He had been thirty-two. I had been twenty-eight. He was already building what would become the thing that put him on magazine covers; I was building my own thing in a quieter, less visible register. We had met at a conference and he had found me afterward with the directness of someone who has already made a decision and is simply following through on it, and I had found, in the months that followed, that I was — for the first time in a long time — genuinely interested. Not charmed, not flattered, but interested, in the real and particular sense of wanting to understand someone fully.</p>
+<p>When the New York position came, I said the right things. I was glad for him. It was a genuine opportunity — the founding role in a partnership he had been building toward for years. I meant what I said. We were not formally anything, had made no promises, and I understood entirely why he was going.</p>
+<p>Three weeks after he left, I took a test on a Tuesday afternoon and sat on the edge of the bathtub for a long time with the world rearranging itself around a new fact.</p>
+<p class="n">I made my decision in the particular clarity of that afternoon: I would not tell him. This is the part that is hardest to explain cleanly. I could construct the version that sounds purely altruistic — a man who had just moved continents for the most important opportunity of his career, a decision he hadn't made becoming a consequence he had to carry. That version is true. It is not the whole truth. The whole truth includes the fact that I was also protecting myself from a particular kind of answer, and that I knew this, and that I chose the decision I chose anyway, and that I have spent three years making my peace with the complexity of having made it.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>Bastien met me at the elevator when I arrived and said the visitor at reception was "a bit above my pay grade, honestly, Clara," in the tone he used for journalists and very senior clients.</p>
+<p>I came through the lobby door with Théo's hand in mine.</p>
+<p>The man at the reception desk had his back to me. I knew before he turned. Something primary and beneath thought — the particular quality of his stillness, the specific way he occupied space, things you absorb about a person without knowing you're absorbing them and retain without knowing you're retaining them.</p>
+<p>He turned.</p>
+<p>One moment where time was simply the present tense.</p>
+<p>Then he looked down.</p>
+<p class="n">I felt the shift in him like weather. The recalibration. The eyes moving from Théo's face — dark eyes, my eyes — to the way he stood, the way he considered things before he responded. The small, specific evidences of origin.</p>
+<p>He looked up at me.</p>
+<p>Bastien had become entirely absorbed in his computer monitor. Théo was finishing his biscuit with devoted concentration. The lobby was very quiet.</p>
+<p class="d">"Clara,"</p>
+<p>Raphael said. My name, as he had always said it, like a thing he was confirming the reality of.</p>
+<p class="d">"Come up to my office,"</p>
+<p>I said.</p>
+<p>Because it was Thursday and Théo needed somewhere to colour and I had a nine o'clock that had already started, and the three years and four months of careful maintenance had, as of this precise moment, conclusively ended.</p>`
+    },
+    {
+      title:"Chapter 2 \u2014 The Conversation We Had",
+      cliff:"He was quiet for a long time after I finished. Not the quiet of someone managing anger \u2014 I had prepared for anger, had imagined this version of the conversation many times. This was something else. The quiet of someone absorbing a weight. Then he said, very simply: \u2018I would have come back.\u2019 Five words. I looked at him across the desk. \u2018I didn\u2019t know that.\u2019 \u2018No,\u2019 he said. \u2018You didn\u2019t.\u2019 Not an accusation. Something more difficult than an accusation. The voice of a man who has just understood something he cannot undo.",
+      body:`<p>My office on the fourth floor gave us, at least, a closed door and some distance from Bastien's increasingly studied disinterest in the lobby below.</p>
+<p>I settled Théo in the corner with his architectural pencils and a fresh sheet of paper. He sat down immediately with the focused, self-contained absorption of a child who has been given the right tools and requires nothing further. I watched him for a moment — the way he considered the blank page, head slightly tilted, before he began — and felt the complicated love of it. The way he was entirely himself. The way that being entirely himself contained, visibly and undeniably, things that were not me.</p>
+<p>I sat down across from Raphael and looked at him properly for the first time in three years and eight months.</p>
+<p>He had changed in the way that the intervening time changes people who have been building something — a settling into himself, a completion of authority that had always been present and was now simply more fully realized. He was looking at me with an expression I couldn't fully read, which was new; I had always been able to read him.</p>
+<p class="d">"His name is Théo,"</p>
+<p>I said. <span class="d">"Théo Laurent. He's three and a half."</span></p>
+<p>Raphael looked at the corner where Théo was laying out his pencils in careful order.</p>
+<p class="d">"Tell me about him,"</p>
+<p>he said.</p>
+<p class="n">Not: why didn't you tell me. Not: how could you. Just: tell me about him. As if that were the only thing that mattered right now, and everything else could wait for its proper moment.</p>
+<p>I told him. Not the managed version — not the developmental milestones and the first words and the pediatrician appointments. The actual version: what it had been like in the first weeks, when I was frightened in ways I didn't let anyone see. What it was like now, the particular nature of the love, the way it was less like feeling and more like architecture, something the whole world was arranged inside of. What Théo was like as a person — the considering quality, the thorough questions, the way he evaluated structural problems with his head tilted at exactly the same angle Raphael was using to watch him right now.</p>
+<p class="d">"He does that,"</p>
+<p>I said.</p>
+<p class="d">"Does what?"</p>
+<p class="d">"Tilts his head exactly like that when he's thinking about how something fits together."</p>
+<p>Something moved through Raphael's expression. Too quickly and too complex for me to name.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>I told him about the decision. The full version — the altruistic part and the self-protective part and the part where I had known I was doing both simultaneously and had chosen the path I chose anyway. I did not edit it into a better story. He had come to my office on a Thursday morning and he deserved the unedited version.</p>
+<p>He listened all the way through without speaking.</p>
+<p>Théo, in the corner, had moved from drawing to a quiet architectural project with the small wooden blocks he'd found in my desk drawer — assembling something with a patience and precision that was, in this particular moment, almost unbearably pointed.</p>
+<p>When I finished, Raphael was quiet for a long time.</p>
+<p>Outside, the city went about its ordinary Thursday business. A pigeon landed on the window ledge, assessed the situation, and left again with the dignified efficiency of someone who has decided this is not the right window.</p>
+<p class="d">"I moved back to Paris,"</p>
+<p>Raphael said. <span class="d">"Two months ago."</span></p>
+<p>I looked at him.</p>
+<p class="d">"The New York partnership dissolved. Amicably, genuinely well — it simply ran its course. And I came back because—"</p>
+<p>He stopped. Looked at Théo.</p>
+<p class="d">"I've been coming back for a while,"</p>
+<p>he said. <span class="d">"I just didn't know yet what I was coming back to."</span></p>
+<p class="n">In the corner, Théo set the last block in place and considered the result with his head tilted. Then he looked up at Raphael with the direct, unfussy assessment of a child who has not yet learned to soften his curiosity.</p>
+<p class="d">"Are you my mummy's friend?"</p>
+<p>he asked.</p>
+<p>Raphael looked at him for a long moment. The question so simple. The answer so much larger than the question.</p>
+<p class="d">"I'm working on it,"</p>
+<p>he said.</p>
+<p class="n">Théo considered this, found it satisfactory, and returned to his blocks.</p>
+<p>I sat across from the father of my son on an ordinary Thursday morning and understood that the three years and four months of careful maintenance were over, and that what came next was going to be entirely uncharted, and that this — after everything — felt less like an ending than the first honest beginning of something.</p>`
+    }
+  ]
+},
+{
+  id:6, title:"The Man I Fed in the Rain", genre:"Fate \u2022 Redemption", readers:5847, freeChapters:3,
+  desc:"She gave a stranger bread and ten euros in the rain. She didn't know his son owned the company where she was trying to get a job.",
+  chapters:[
+    {
+      title:"Chapter 1 \u2014 The Bread",
+      cliff:"Three days later, a black car stopped in front of my building on a Tuesday morning when I was leaving for work. A man stepped out \u2014 tall, immaculately dressed, with the particular quality of stillness that belongs to people who have learned to move through the world at their own pace because the world has always adjusted to them. He looked at my building, then at a photograph in his hand, then at my building again. Then he looked directly at me. \u2018You are Adele Fournier,\u2019 he said. It wasn\u2019t a question.",
+      body:`<p>I almost walked past him.</p>
+<p>I want to be honest about this, because the version of the story where I saw him immediately and went to him without hesitation, moved by some pure instinct of generosity, is not the true version. The true version is that I walked past, got four metres further along the pavement, and then stopped.</p>
+<p>I stood in the rain on Rue des Acacias on a Tuesday evening in November with my bag on my shoulder and the bread I had just bought under my arm — a baguette, still warm — and I thought about the old man in the doorway of the pharmacie behind me. Then I turned around and went back.</p>
+<p class="n">He was older than I'd first taken him for. Seventy-five, perhaps; perhaps more. His coat had once been good — the quality was still visible in the cut of it, the weight of the wool — and had acquired the specific dishevelment of something exposed to too many seasons. His hands were the hands of someone who had worked with them. His face had the particular dignity of a person who is accustomed to being met differently than he is currently being met.</p>
+<p>He was not a man used to sitting in doorways in the rain. This was immediately apparent.</p>
+<p>I crouched down beside him. He looked at me with dark, perfectly steady eyes — present, alert, and, I thought, a little embarrassed. The embarrassment of a dignified person in an undignified situation.</p>
+<p class="d">"Are you alright?"</p>
+<p class="d">"I am fine,"</p>
+<p>he said. French, but with something else underneath it. Another landscape in his accent, further away.</p>
+<p class="d">"You're sitting in the rain,"</p>
+<p>I said.</p>
+<p class="d">"I am aware of this,"</p>
+<p>he said, with a dignity so intact it almost made me smile.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>His name was Georges. I sat down beside him on the wet step — on my coat, which I would regret later and not at all regret now — and broke the baguette in half and held out the larger piece.</p>
+<p>He looked at it for a moment. Then at me.</p>
+<p class="d">"I cannot accept—"</p>
+<p class="d">"I bought too much,"</p>
+<p>I said. <span class="d">"I always buy too much."</span></p>
+<p>This was not true. I bought exactly the right amount of everything; I had been managing a precise budget for four years and wastefulness of any kind was a luxury I didn't practice. But it seemed to me that a man with that quality of dignity needed a reason to accept help that did not announce itself as charity, and so I gave him one.</p>
+<p>He took the bread. Ate with the focused, uncomplicated hunger of someone who had not eaten recently and was past the point of performing otherwise. I ate my half and looked at the wet street and said nothing, which seemed to be what the situation asked for.</p>
+<p>After a while he said: <span class="d">"I had a wallet. On the Métro, between Châtelet and here. I did not notice it was gone until I was already outside."</span></p>
+<p class="d">"Phone?"</p>
+<p class="d">"Also in the wallet."</p>
+<p>I looked at him.</p>
+<p class="d">"Is there someone you could call?"</p>
+<p>A pause. Something moved through his expression — briefly, and then was managed with the practiced ease of someone who has been managing their expressions for a very long time.</p>
+<p class="d">"My son,"</p>
+<p>he said. <span class="d">"I would call my son."</span></p>
+<p class="d">"Do you have the number?"</p>
+<p>He was quiet for a moment with the particular quality of quiet that belongs to questions whose answers are not simple.</p>
+<p class="d">"We have not spoken,"</p>
+<p>he said, carefully, <span class="d">"in some time."</span></p>
+<p class="n"><em>Some time.</em> The phrase doing all the work of what was, I understood, a much longer and more complicated story.</p>
+<p class="d">"You can use my phone,"</p>
+<p>I said. <span class="d">"If you know the number."</span></p>
+<p>He held my phone for a long moment — looked at it in his hand with the expression of a man standing at the edge of something he has been standing at the edge of for a long time. Then he handed it back.</p>
+<p class="d">"Not yet,"</p>
+<p>he said. <span class="d">"I am not ready yet."</span></p>
+<p class="n">I understood this the way you understand certain things without requiring an explanation: the weight of a conversation you know you need to have and cannot yet make yourself have. I had my own not-yets. I did not push.</p>
+<p>I found a ten-euro note in my coat pocket and gave it to him for the Métro. We sat until the rain eased. When he stood — slowly, with the careful deliberateness of someone whose knees had strong opinions about cold wet stone — he was taller than I'd realized. He looked at me for a moment and said:</p>
+<p class="d">"My name is Georges Valmont. I hope that life is very good to you, Adèle."</p>
+<p>He said it with the specific gravity of someone conferring something real. Then he walked away down the wet street, and I watched him go, and walked home in the other direction, and did not yet know that the name I had just been given was the father's name of the man who would appear in front of my building three days later and change everything.</p>`
+      },
+      {
+        title:"Chapter 2 \u2014 The Son",
+        cliff:"He stayed for two hours. At the door, leaving, he said: \u2018My father asked me to find you. But I want to be honest with you \u2014 I would have come anyway. After what he told me.\u2019 I looked at him. \u2018What did he tell you?\u2019 \u2018That you sat down.\u2019 He paused. \u2018He said: she sat down on the step beside me in the rain, as if it were the most ordinary thing in the world. As if I were simply a person who needed company.\u2019 He looked at me steadily. \u2018He said that\u2019s when he decided to call me.\u2019",
+        body:`<p>Édouard Valmont was thirty-six years old and had the manner of someone who had spent a long time in rooms that required authority and had, somewhere in the process, stopped distinguishing between that authority and himself.</p>
+<p>I knew his name from a magazine in a waiting room — one of those profiles that journalists write about people who have built something genuinely significant and find it necessary to explain, at length, what kind of person would do such a thing. I had read half of it while waiting for a dentist appointment three months ago and retained, as I retained most things I read, the broad outline.</p>
+<p>He was taller in person than the photographs suggested. Quieter. He had the quality of someone for whom words were a resource to be spent deliberately, who did not produce them for the purpose of filling space.</p>
+<p class="d">"Mademoiselle Fournier,"</p>
+<p>he said. <span class="d">"My father described your building. Your coat. Your street. He was very specific."</span></p>
+<p>I looked down at my coat involuntarily. The green one, worn at the left cuff, that I had been meaning to replace for two years.</p>
+<p class="d">"He noticed the coat,"</p>
+<p>I said.</p>
+<p class="d">"He notices everything,"</p>
+<p>Édouard said. And something in the way he said it — a quality of rediscovery, as if this were a fact he had recently remembered — told me something about the relationship and what the past months of silence had cost him.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>I made coffee. He sat at my small kitchen table — the one that wobbles on the left side, that I have been meaning to fix with a piece of cardboard for eight months — and looked around my apartment with careful, deliberate neutrality.</p>
+<p>My apartment was honest about what it was. Books on shelves I had built from planks. Plants on the windowsill that I had kept alive through consistent attention. A print I had bought at a Sunday market for eight euros and framed myself. The apartment of someone who has arranged limited resources with care and precision and has stopped apologizing for the limitations.</p>
+<p class="d">"He called me,"</p>
+<p>Édouard said. <span class="d">"Two days ago. He had been — we had not spoken for fourteen months. We argued, after my mother died. The way people argue when grief makes them irrational and they say things that have a longer life than the grief does. And neither of us could find the right way to end it, so it didn't end. It simply continued."</span></p>
+<p>He said it with the flat, precise honesty of someone who has been through a situation and has stopped needing to make it better or worse than it was.</p>
+<p class="d">"He said he met a woman on Rue des Acacias,"</p>
+<p>Édouard continued, <span class="d">"who reminded him that small kindnesses are not small. He said that she sat beside him in the rain and broke bread with him as if it were the most natural thing, and he realized, sitting there, that he had been waiting to feel like a person again. And that he felt like one."</span></p>
+<p class="n">The kitchen was very quiet. Outside, November was doing its grey, deliberate work.</p>
+<p class="d">"He came home the next day,"</p>
+<p>Édouard said.</p>
+<p>I looked at my coffee cup. I was not sure what to say to this. It was too large for the ordinary register.</p>
+<p class="d">"He wanted me to thank you,"</p>
+<p>Édouard said. <span class="d">"In person. He was very clear about that. He said: find her. He described you in considerable detail."</span></p>
+<p class="d">"You didn't need to come in person,"</p>
+<p>I said. <span class="d">"You could have sent a note."</span></p>
+<p class="d">"Yes,"</p>
+<p>he agreed. And did not explain why he hadn't.</p>
+<p class="n">We looked at each other across my wobbling kitchen table in the November light, and something in the looking had the quality of a question neither of us had yet found the language for.</p>
+<p class="d">"The job application,"</p>
+<p>I said, because I needed to say it clearly and now, before anything else developed context. <span class="d">"The one I sent to Valmont Group six weeks ago. I sent it before any of this. I didn't know—"</span></p>
+<p class="d">"I know,"</p>
+<p>he said. <span class="d">"I checked the timestamp. I checked everything. I wanted to be certain."</span></p>
+<p class="d">"And?"</p>
+<p class="d">"And you sent it six weeks before a Tuesday evening in November."</p>
+<p>He looked at me steadily.</p>
+<p class="d">"My father also asked me to invite you to dinner,"</p>
+<p>he said. <span class="d">"He would like to thank you himself. This Saturday, if you're free."</span></p>
+<p>A pause.</p>
+<p class="d">"I find,"</p>
+<p>he said, more quietly, <span class="d">"that I would like that too."</span></p>
+<p class="n">He said it the way his father had held himself in the rain — not without cost, but without pretense. As if honesty were simply the only register he had decided was worth using.</p>
+<p>I thought about all the reasonable things to say. Then I said:</p>
+<p class="d">"Saturday is fine."</p>`
+      },
+      {
+        title:"Chapter 3 \u2014 The Dinner",
+        cliff:"At the end of the evening Georges walked me to the door. He held my hands in both of his, the way old men do when words seem insufficient. \u2018He is not easy,\u2019 he said. He looked at me directly. \u2018He has not been easy since his mother died. He closed himself in a way I have not known how to reach.\u2019 A pause. \u2018But tonight \u2014 tonight he was present. In a way I have not seen in two years.\u2019 He looked at me. I didn\u2019t say anything. \u2018You are good for him,\u2019 he said simply. \u2018I thought you should know that.\u2019",
+        body:`<p>The house was in the seventh arrondissement, on a street so carefully beautiful it had the quality of an argument — for what a city could be, for what permanence looks like when it has been earned and maintained.</p>
+<p>Georges opened the door.</p>
+<p>He was wearing a suit — dark, well-cut — and he looked, in it, entirely like the person I had understood him to be in the rain: someone important, in all the ways that had nothing to do with the coat. His face when he saw me did something uncomplicated and real. He was simply glad. Entirely, visibly glad.</p>
+<p class="d">"Adèle,"</p>
+<p>he said, and took both my hands briefly, the way old men do when they have decided someone deserves the gesture.</p>
+<p>Inside, the house was beautiful in the way of things that are truly lived in — books with broken spines, a piano with sheet music still open, a table set with the slight imperfection of someone who had done it himself and cared more about the dinner than the symmetry.</p>
+<p>Édouard was in the kitchen. He came out when he heard us, jacket off, with the concentrated expression of someone managing something on the stove that required attention. He looked at me and something in him settled — a small, barely visible release of tension — in a way I noted and filed quietly.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>Dinner was the best kind: long, and mostly about other things.</p>
+<p>Georges talked about his wife. Not with the performed grief of someone working through loss in public, but with the particular ease of someone who has arrived, eventually, at a place where the person they loved can be spoken of as they were — present, real, missed, and not required to be anything more complicated than that.</p>
+<p>She had played the piano. She had taken Édouard to his first architecture lecture when he was eight years old, which he had apparently found transformative in a way he'd spent the following years pretending not to find transformative because he was eight and had a reputation to maintain.</p>
+<p class="d">"He has regretted not continuing the piano ever since,"</p>
+<p>Georges said, settling into the familiar pleasure of a story told many times.</p>
+<p class="d">"I was twelve,"</p>
+<p>Édouard said. <span class="d">"I had other priorities."</span></p>
+<p class="d">"He could play beautifully,"</p>
+<p>Georges told me. <span class="d">"He had his mother's hands."</span></p>
+<p class="n">Édouard looked at his father with the expression of someone who finds an old argument irritating and also, beneath the irritation, deeply glad to be having it again.</p>
+<p>Georges asked me about myself. I told him the real version — the town in the Loire I had come from, the scholarship I had won and paid for in the gaps with waitressing, the work I was doing and the work I was trying to get. He listened with the same quality of attention he had given me on the wet step in the rain — as if every thing I said had value and he intended to keep it.</p>
+<p>Édouard listened too. More quietly. He watched me with a directness that was not rude but was entirely unmanaged — not the social watching of someone performing interest, but the watching of someone who is genuinely trying to understand something.</p>
+<p class="d">"You studied literature,"</p>
+<p>he said, at one point. Not a question.</p>
+<p class="d">"And architecture theory,"</p>
+<p>I said. <span class="d">"The history of built spaces. How buildings carry the logic of the societies that made them."</span></p>
+<p>Something shifted in his expression. The settling of a person who has heard something that fits with what they already believe.</p>
+<p class="d">"That is exactly right,"</p>
+<p>he said. As if I had confirmed something.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>After dinner, Georges played the piano. Something old and European and a little melancholy, played without performance, simply for the pleasure of playing.</p>
+<p>Édouard stood beside me in the doorway of the sitting room. We listened together in the companionable silence that had become, over the course of the evening, simply how we were in proximity to each other. Not uncomfortable, not requiring management. Simply natural, in the specific way that things are natural when nothing about them is being forced.</p>
+<p class="d">"He hasn't played since she died,"</p>
+<p>Édouard said quietly.</p>
+<p>I looked at him.</p>
+<p class="d">"Two years,"</p>
+<p>he said. <span class="d">"Not once."</span></p>
+<p>We looked at Georges at the piano — this man I had sat beside on a wet step and given bread to and ten euros for the Métro — and something about the image of him playing was almost unbearably specific in its beauty. The specific beauty of a thing returning.</p>
+<p class="d">"I'm glad he called you,"</p>
+<p>I said.</p>
+<p>Édouard was quiet for a moment. Then:</p>
+<p class="d">"So am I,"</p>
+<p>he said. <span class="d">"Though I'm not sure glad is quite the right word for everything I am right now."</span></p>
+<p class="n">He didn't explain what he meant. He didn't need to. Outside, the seventh arrondissement was doing its particular quiet work. Inside, the piano played on. And the three of us were in the beginning of something whose shape I couldn't yet see but whose weight I could already feel — not heavy, but specific. The weight of something real.</p>`
+      }
+    ]
+  },
+  {
+    id:7, title:"The Doctor's Forbidden Cure", genre:"Hospital \u2022 Forbidden", readers:7241, freeChapters:2,
+    desc:"She was his patient's daughter. He was the one doctor who could save her father. The rule existed for a reason. They both knew it. They both ignored it.",
+    chapters:[
+      {
+        title:"Chapter 1 \u2014 Room 412",
+        cliff:"He stopped me in the corridor outside my father\u2019s room at eleven at night, which was late to be stopped by anyone and particularly late to be stopped by someone whose eyes did what his did when he looked at me. \u2018You\u2019ve been here every day for three weeks,\u2019 he said. \u2018He\u2019s my father.\u2019 \u2018I know. I\u2019m his doctor.\u2019 A pause. He looked at me with an expression that was entirely professional and entirely something else simultaneously. \u2018You should go home and sleep. Come back tomorrow.\u2019 \u2018I\u2019m fine,\u2019 I said. \u2018You\u2019re not,\u2019 he said. And somehow, from him, this was not rude. It was simply true, said by someone who was paying attention.",
+        body:`<p>Room 412 smelled like hospitals smell — antiseptic and something underneath it, something organic and serious that no amount of cleaning fully removes. My father had been in it for twenty-one days, and I had been in it for most of those days, and I had learned its particular qualities the way you learn the qualities of any space you spend enough time in: the angle of the afternoon light through the window, the particular sounds of the floor at night, which nurses moved quietly and which ones didn't, which machines required attention and which ones were simply background.</p>
+<p>I had learned to sleep in the chair by the window, which was harder than it sounds and had given me a persistent ache in my left shoulder. I had learned which coffee from the machine on the second floor was drinkable and which was not. I had learned to read the monitors without asking every hour what they meant.</p>
+<p>I had been, in other words, doing what I always did in situations I couldn't control: learning everything there was to know, as if knowledge could substitute for the power to fix things.</p>
+<p class="n">My father was sixty-two years old and had been diagnosed three months ago with something that required a specialist, and the specialist had been Dr. Nathaniel Voss, and Dr. Nathaniel Voss had been, from the first consultation, the kind of doctor who looks at you rather than at your chart and says things like <em>I want to be honest with you about the difficulty here</em> in a way that is not cruel but is absolutely committed to truth.</p>
+<p>I had respected this immediately. It had also made me, in the manner of difficult truths delivered directly, furious at the person delivering them, which was, I understood, unfair and entirely instinctive.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>He was thirty-eight. This was information I had acquired involuntarily, from the hospital's public-facing profile on their website, which I had read with the thoroughness I applied to all information about people who had control over something I cared about.</p>
+<p>He had done his residency in London and his fellowship in Boston and had returned to Paris six years ago, which the profile described as "a commitment to advancing the standard of care in France" and which I suspected had a more personal explanation. He had published research. He had received awards. He had the kind of professional biography that is impressive precisely because it is not trying to be.</p>
+<p>In person he was quieter than his reputation suggested. Tall, dark-haired, with the particular economy of movement of someone who has learned not to waste anything — attention, words, or gesture. He spoke to my father with a directness that treated him as a person with intelligence and agency rather than a diagnosis requiring management, which my father — proud, precise, deeply averse to condescension — had responded to with something approaching trust.</p>
+<p>My father did not trust easily. That Nathaniel Voss had earned it in three weeks told me something.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>The problem — and I identified it early, with the same precision I applied to everything, and chose to ignore it, which was also characteristic — was that I found him difficult to look at in the way that requires active management to conceal.</p>
+<p>Not beautiful, precisely. Or not only beautiful. Something more specific than beauty: the way he moved through the ward with that contained, purposeful ease, the way he explained things as if understanding mattered as much as treatment, the way he sat down when he talked to my father so that they were at the same level, which was a small courtesy and told me everything.</p>
+<p class="n">I knew the rule. Everyone knew the rule. It was not an arbitrary professional convention — it existed because the power differential in a patient-family relationship was real and serious, because vulnerability and gratitude were not the same as genuine feeling, because the history of medicine contained too many examples of what happened when this particular boundary was crossed and the patient was the one who paid for it.</p>
+<p>I knew all of this.</p>
+<p>I continued, nonetheless, to find him difficult to look at.</p>
+<p>On day twenty-one, he stopped me in the corridor at eleven at night and said: <span class="d">"You've been here every day for three weeks."</span></p>
+<p class="d">"He's my father,"</p>
+<p>I said.</p>
+<p class="d">"I know. I'm his doctor."</p>
+<p>He looked at me with the expression I had catalogued and was trying not to catalogue — direct, attentive, with the specific quality of a person who is genuinely seeing rather than simply looking.</p>
+<p class="d">"Go home. Sleep. Come back tomorrow."</p>
+<p class="d">"I'm fine,"</p>
+<p>I said.</p>
+<p class="d">"You're not,"</p>
+<p>he said. And somehow, from him, it wasn't rude. It was simply true, said by someone who was paying careful attention, and the care in it was harder to receive than rudeness would have been.</p>
+<p class="n">I went home. I slept. I came back the next morning, and the morning after that, and the one after that, and every morning I catalogued the way he was with my father and told myself that what I was feeling was simply gratitude, proximity, and exhaustion — the predictable contents of a difficult situation — and that it would resolve itself when the situation resolved.</p>
+<p>I told myself this with diminishing conviction.</p>`
+      },
+      {
+        title:"Chapter 2 \u2014 The Line",
+        cliff:"He found me in the hospital chapel at midnight \u2014 not praying, just sitting in the quiet of it, the way you sit in places that don't require anything from you. He sat down beside me. Not too close. Not far away. After a long time he said: \u2018You asked me this morning whether I ever got used to the difficult outcomes.\u2019 \u2018You didn\u2019t answer.\u2019 \u2018No,\u2019 he said. \u2018I didn\u2019t.\u2019 Another silence. Then: \u2018The answer is no. You don\u2019t get used to them. You just learn to carry them differently.\u2019 He was quiet for a moment. \u2018I thought you deserved the real answer.\u2019",
+        body:`<p>My father's treatment reached a turning point at the end of the fifth week, which Nathaniel described as a "significant positive indicator" with the calibrated carefulness of someone who has learned not to give hope and not to withhold it, but to state what is true with the precision that truth requires.</p>
+<p>I had been at the hospital every day. I knew this was, by any objective measure, more than the situation required. The ward nurses knew my name and my coffee order. The second-floor vending machine and I had a relationship. I had read four books in the chair by my father's window and could describe in some detail the view from room 412 at each hour of the day.</p>
+<p class="n">What I could not, if asked, have honestly described was why I kept finding reasons to stay.</p>
+<p>My father was improving. There were other places I needed to be — work, which I had been conducting remotely and inadequately for five weeks; my apartment, which I had been visiting primarily to change clothes; a life, which had been running, without much attention from me, on its own momentum.</p>
+<p>I stayed anyway.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>It was a Tuesday when Nathaniel sat across from me in the family waiting room and explained the next stage of treatment and the realistic range of outcomes. He had this quality, when he explained things, of giving you the information and then pausing — actually pausing, not in the pro forma way of someone waiting for their next sentence, but in the genuine way of someone giving you time to process what they've just said before adding to it.</p>
+<p>I had been taking notes. I always took notes. It was both practically useful and a way of managing the sensation of sitting across from him in a small room, which had a particular quality of difficulty I was working to manage through busyness.</p>
+<p class="d">"You can stop writing,"</p>
+<p>he said. Gently. <span class="d">"I'll give you the summary in writing. The important thing right now is that you understand it, not that you capture it."</span></p>
+<p>I put the pen down.</p>
+<p class="d">"Do you understand it?"</p>
+<p class="d">"Yes,"</p>
+<p>I said.</p>
+<p class="d">"Good. What questions do you have?"</p>
+<p>I had prepared questions. I asked them. He answered them. And then, at the end, I asked the one I had not prepared — the one that came out without the benefit of forethought:</p>
+<p class="d">"Do you ever get used to it? The difficult cases. The—"</p>
+<p>I stopped. It was not an appropriate question. It was not the question of a family member in a medical consultation.</p>
+<p>He looked at me. A pause longer than a professional pause.</p>
+<p class="d">"I'll answer that,"</p>
+<p>he said, <span class="d">"but not here."</span></p>
+<p class="n">I looked at him. He looked back. The specific weight of something unspoken filled the small room, and neither of us added to it, and then we both looked away, and the consultation was over, and I walked out of the room with the notes I hadn't needed and the strong, clear awareness that we had just crossed a line — not dramatically, not irreversibly, but crossed it, both of us, eyes open.</p>`
+      }
+    ]
+  },
+  {
+    id:8, title:"His Brother's Bride", genre:"Forbidden \u2022 Betrayal", readers:6334, freeChapters:2,
+    desc:"She was engaged to the brother. The brother left. The other one stayed. And staying, in this family, had consequences.",
+    chapters:[
+      {
+        title:"Chapter 1 \u2014 The One Who Stayed",
+        cliff:"Mathieu came to the house on a Sunday three weeks after Luc left, to collect the last of his brother\u2019s things. We had not been alone together since the engagement. He was careful with me, as he had always been careful with me \u2014 correct, courteous, maintaining exactly the right distance. He handed me a small box. \u2018He asked me to give you this.\u2019 I looked at it. \u2018I don\u2019t want it,\u2019 I said. Mathieu held it for a moment. Then, very quietly, he said: \u2018Neither do I.\u2019 And I understood, in the saying of it, that we were not talking about the box.",
+        body:`<p>Luc Beaumont left on a Friday morning in March, in the specific manner of someone who has been planning to leave for longer than they have been willing to admit — efficiently, without drama, with the packed bags that communicate that the decision was made some time ago and the announcement is simply the formal conclusion of a process already complete.</p>
+<p>He left a letter. It was thoughtful and honest and, in its honesty, somehow the most painful thing it could have been. He did not say he had stopped loving me. He said he had never been certain — that the certainty he had assumed would come with time had not come, and that continuing in the absence of it was not fair to either of us.</p>
+<p>He was right. I knew he was right, reading it. This did not make reading it easier.</p>
+<p class="n">I had known Luc Beaumont for four years and been engaged to him for eight months, and the engagement had been the kind that felt, from the outside, entirely correct — two people of similar backgrounds and compatible temperaments who cared for each other genuinely and had constructed together a life that made every kind of sense. The fact that it made every kind of sense was, I understood only afterward, the source of its problem. Things that make every kind of sense are not the same as things that are certain.</p>
+<p>He was gone by eight o'clock in the morning. I sat in the apartment that had been ours and was now mine, and I read the letter three times, and I thought about certainty and what its absence means.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>Mathieu was the older brother by three years and the quieter one by whatever margin exists between a man who fills a room naturally and a man who stands at its edge and watches it with the focused attention of someone cataloguing everything.</p>
+<p>I had known him as long as I had known Luc — had met them at the same dinner party, four years ago, and spent the evening talking primarily to Mathieu because he asked better questions and listened with more concentration, and only understood later, in the car home with a friend who explained the obvious, that this was not how you were supposed to have spent the evening if Luc Beaumont was who you were going home to think about.</p>
+<p>I had been with Luc. Mathieu had been — Mathieu. Present at family dinners, present at occasional evenings when the brothers were together, always correct, always at the right distance. He had never once done anything that could be described as inappropriate. He had simply been there, consistently, and I had been consistently, carefully, not looking at him directly.</p>
+<p class="n">This is the thing I am least proud of. Not what came after — that came with its own weight and paid its own price. The part I am least proud of is the four years before, the sustained, practiced avoidance of acknowledging what I already knew.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>He came three weeks after Luc left, on a Sunday morning, to collect the last of his brother's things. Books, mostly. A jacket that had been at the dry cleaner's. A photograph.</p>
+<p>I made coffee. We were careful with each other in the specific, exhausting way of two people managing a situation that requires care — courteous, correct, maintaining exactly the distances that the situation required.</p>
+<p>He was leaving when I said, without planning to say it: <span class="d">"Did you know? That he was going to go?"</span></p>
+<p>Mathieu turned in the doorway. Looked at me with the directness he had always had and had always kept carefully disciplined.</p>
+<p class="d">"I knew he wasn't certain,"</p>
+<p>he said. <span class="d">"I didn't know when."</span></p>
+<p class="d">"Did he talk to you about it?"</p>
+<p class="d">"Some."</p>
+<p>I looked at him. He looked back. The doorway held us at a particular distance that was exactly the right distance for what we were, which was two people who were going to have to decide very carefully what they were.</p>
+<p class="d">"Are you alright?"</p>
+<p>he asked. Not a formality. A real question, with the quality of genuine attention behind it.</p>
+<p class="d">"Honestly?"</p>
+<p class="d">"Always."</p>
+<p class="d">"I don't know yet,"</p>
+<p>I said. <span class="d">"I know what I'm supposed to feel. I'm not sure it's what I actually feel."</span></p>
+<p>He was quiet for a moment. Outside, Sunday morning went about its gentle, indifferent business.</p>
+<p class="d">"That's honest,"</p>
+<p>he said. And left.</p>
+<p class="n">I stood in the doorway after his footsteps faded and thought about the specific quality of his attention, which I had been managing around for four years, and which I was no longer, as of this morning, certain I had the energy to continue managing.</p>`
+      },
+      {
+        title:"Chapter 2 \u2014 Six Weeks Later",
+        cliff:"He kissed me in the kitchen of his apartment on a Wednesday evening in May, and I let him, and it was not a mistake and we both knew it was not a mistake, and afterward he pulled back and looked at me with the expression of someone who has just done something irreversible and is deciding whether to apologize for it. \u2018Don\u2019t,\u2019 I said. He understood immediately. He didn\u2019t apologize. Instead he said: \u2018I need you to know that I have never \u2014 not once, not for a single day in four years \u2014 acted on this.\u2019 \u2018I know,\u2019 I said. \u2018I know that.\u2019 He looked at me. \u2018I need you to know it anyway.\u2019",
+        body:`<p>We did not see each other for six weeks after the Sunday morning with the box.</p>
+<p>This was partly circumstance and partly, I suspect, mutual decision — the unspoken agreement of two careful people to allow time to do what time is supposed to do, which is clarify things. Whether time was clarifying them in the direction either of us would have preferred, I was not certain. The clarification felt, in my case, less like things becoming simpler and more like things becoming very precisely and uncomfortably clear.</p>
+<p>He called on a Wednesday to tell me that Luc had been in touch — that he was well, that he was somewhere south, that he wanted his family to know he was fine without requiring them to do anything about it. This was, I understood, the kind of message that is also an implicit permission: <em>I am no longer a claim on anything here.</em></p>
+<p class="d">"He asked about you,"</p>
+<p>Mathieu said.</p>
+<p class="d">"And?"</p>
+<p class="d">"I said you were well. I didn't know if that was true."</p>
+<p class="d">"It's truer than it was,"</p>
+<p>I said.</p>
+<p>A pause. The kind of pause that has something in it.</p>
+<p class="d">"Are you free on Wednesday evening?"</p>
+<p>he asked.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>He cooked. This surprised me — I had known him for four years and somehow had not known this about him, which was either evidence of how carefully we had kept to the surfaces or evidence of how little the surfaces revealed. He cooked with the focused attention he brought to everything, and the food was good in the way of food made by someone who takes the process seriously.</p>
+<p>We talked for four hours. About his work — architecture, which he had practiced with the same quiet intensity he brought to everything — and about mine, and about Luc, whom we discussed with the careful honesty of two people who loved him differently and were trying to do right by that love without making it into something it wasn't.</p>
+<p class="d">"Do you think he'll be alright?"</p>
+<p>I asked.</p>
+<p class="d">"Yes,"</p>
+<p>Mathieu said, without hesitation. <span class="d">"He needs to find the thing he is certain about. He always has. Once he finds it, he'll be fine."</span></p>
+<p class="d">"He was never certain about me,"</p>
+<p>I said.</p>
+<p class="d">"No,"</p>
+<p>Mathieu said. And then, with the precision of someone choosing words because they mean exactly what they say: <span class="d">"He was always certain about you as a person. He was uncertain about himself."</span></p>
+<p class="n">I looked at him across the table. He looked back. The evening had the quality that good evenings have when they are building toward something — not urgently, not with any sense of deadline, but inevitably, the way a sentence builds toward its last word.</p>
+<p>Later, in the kitchen, doing the washing up with the particular companionable efficiency of two people who have been in the same space long enough to move around each other without negotiation, he said my name.</p>
+<p>I turned.</p>
+<p>The look on his face was not the look of someone about to perform something. It was the look of someone who has finished managing and is simply, finally, present.</p>`
+      }
+    ]
+  },
+  {
+    id:9, title:"Queen of the Underworld", genre:"Mafia \u2022 Power", readers:9102, freeChapters:2,
+    desc:"She was raised to inherit an empire built on fear. He was sent to bring the empire down. Neither of them expected what happened when they finally met.",
+    chapters:[
+      {
+        title:"Chapter 1 \u2014 The Daughter",
+        cliff:"He was in my office at nine AM on a Monday, which was already incorrect \u2014 no one arrived in my office on a Monday at nine without being invited, and he had not been invited. He sat down without being asked. He looked at me with the specific, unimpressed directness of someone who has decided that being impressed by this room would be a strategic error. \u2018Miss Castellan,\u2019 he said. \u2018My name is Laurent. I have been sent to negotiate a settlement.\u2019 I looked at him. \u2018By whom?\u2019 \u2018Your father\u2019s enemies.\u2019 A pause. \u2018All of them.\u2019",
+        body:`<p>My father built his empire on a simple principle: that the people who frightened others most were the ones who never needed to demonstrate that they could. Power, in his philosophy, was quietest at its most complete. The demonstration was always a sign of uncertainty. The truly powerful never had to remind anyone what they were.</p>
+<p>He taught me this when I was twelve, sitting at the desk in his study that I now sat at myself, and I had spent the following twenty years watching him practice it and learning, with the specific education that only proximity provides, what it meant in application.</p>
+<p>I was thirty-two when he died and left me the desk.</p>
+<p class="n">The empire — his word, half-ironic, half-accurate — was a network of interests that had begun as a single import business in the early 1990s and had expanded, over three decades, through a combination of genuine commercial acumen and the particular kind of leverage that people who prefer not to examine its nature politely describe as influence. It employed several hundred people directly and touched the lives of considerably more. It was, in the ways that matter for the ordinary operations of commerce, legitimate. In the ways that matter for the operations that sustain legitimacy, it was considerably more complicated.</p>
+<p>I was not naive about what I had inherited. My father had not raised me to be naive.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>I had been running things for fourteen months when Laurent arrived.</p>
+<p>His full name was Étienne Laurent. He was thirty-five, a lawyer by training and something more complicated by practice — what he was, precisely, had taken me four days to establish with certainty, and the certainty was not reassuring. He represented an alliance of interests that had been waiting, with the patience of people who understood strategic timing, for my father to die. They had waited. My father had obliged them. And now Laurent was in my office on a Monday morning, having arrived without invitation and sat without permission, and was telling me, with the deliberate calm of someone who has decided that being calm is more threatening than being urgent, that he had been sent to negotiate a settlement.</p>
+<p class="d">"A settlement of what?"</p>
+<p>I asked.</p>
+<p class="d">"Of everything."</p>
+<p>He looked at me with an expression that was not contemptuous — it was too intelligent for contempt, and he was too good at this for contempt — but that was very clearly assessing: taking in the desk, the room, the way I was sitting in it, and comparing what he was seeing to whatever he had been told to expect.</p>
+<p class="d">"They believe,"</p>
+<p>he said, <span class="d">"that the transition creates an opportunity. That a more cooperative arrangement would benefit all parties."</span></p>
+<p class="d">"A cooperative arrangement,"</p>
+<p>I said.</p>
+<p class="d">"One in which certain operations are restructured, certain relationships are renegotiated, and certain—"</p>
+<p class="d">"They want the territory,"</p>
+<p>I said. <span class="d">"That is what you're describing."</span></p>
+<p>He looked at me. A slight recalibration.</p>
+<p class="d">"They want a renegotiation of terms."</p>
+<p class="d">"Which amounts to the same thing,"</p>
+<p>I said pleasantly. <span class="d">"And the answer is no."</span></p>
+<p class="n">He was quiet for a moment. Looking at me with the expression I would come to know well over the following weeks — the expression of someone who has arrived expecting to deal with the daughter and has realized, with some interest and some recalculation, that the daughter is, in every relevant sense, her father's.</p>
+<p class="d">"You understand,"</p>
+<p>he said carefully, <span class="d">"that declining to negotiate creates a different kind of conversation."</span></p>
+<p class="d">"I understand that very well,"</p>
+<p>I said. <span class="d">"So does my legal team. So do the other people in this building. So do a number of people in a number of other cities whose names would be familiar to your clients and whose cooperation your clients currently depend on."</span></p>
+<p>A longer pause.</p>
+<p class="d">"You prepared for this meeting."</p>
+<p class="d">"I prepare for every meeting,"</p>
+<p>I said.</p>
+<p class="n">He looked at me for a moment with something that was, unmistakably, the beginning of genuine respect. Not the performed respect of a professional negotiation — the real kind, reluctant and therefore more valuable.</p>
+<p class="d">"I'll need to speak with my clients,"</p>
+<p>he said.</p>
+<p class="d">"Of course,"</p>
+<p>I said. <span class="d">"I'll have coffee sent in while you make the call."</span></p>
+<p>He looked at me again — that recalibrating look — and something moved through his expression that I did not catalogue and would not think about until much later.</p>
+<p class="n">He made the call. The meeting continued. By four o'clock he was still there, and the negotiation had become something else — not yet an agreement, but the beginning of one, and the beginning of something else too, which neither of us was ready to name.</p>`
+      },
+      {
+        title:"Chapter 2 \u2014 The Negotiation",
+        cliff:"He came back on Wednesday. And Thursday. The negotiations were complex, which was true and also, we both understood without saying it, convenient. On Friday afternoon he closed his folder and said: \u2018I want to tell you something that is not part of the negotiation.\u2019 I looked at him across the desk. \u2018I was sent here believing I understood what I was walking into. I was sent here with a specific set of assumptions about who you were.\u2019 He paused. \u2018I was wrong about all of them.\u2019",
+        body:`<p>He came back on Wednesday with a revised proposal and a better understanding of what he was dealing with.</p>
+<p>I had spent the intervening two days doing what I always did with information — examining it from every angle, mapping the edges of what I knew and the edges of what I didn't, building the fullest possible picture before the next move. What I had built was this: Étienne Laurent was not simply a lawyer. He was someone whose various clients had been, for years, attempting to work around my father through means that had consistently and specifically failed. He was, in his own way, as good at what he did as my father had been at what he did. The difference was that he was doing it from the outside, which was always the weaker position.</p>
+<p>He knew this. He was intelligent enough to know this. The Wednesday meeting had a different quality from the Monday one — less like an approach and more like a genuine conversation between two people who had recalibrated their understanding of each other and were now operating on that new understanding.</p>
+<p class="d">"You've done this before,"</p>
+<p>he said, at one point, looking up from a document we were reviewing. Not the proposal — the background material he had asked for, which I had provided in more detail than he had expected.</p>
+<p class="d">"Done what?"</p>
+<p class="d">"Operated a negotiation from a position that looked weaker than it was."</p>
+<p class="d">"I operate negotiations from whatever position I'm actually in,"</p>
+<p>I said. <span class="d">"The appearance of the position is a separate question."</span></p>
+<p>He looked at me for a moment.</p>
+<p class="d">"Your father taught you that."</p>
+<p class="d">"My father taught me everything,"</p>
+<p>I said. And was careful, in the saying of it, to keep my voice level — because my father had been dead for fourteen months and I had not yet had time to grieve him properly, and the boardroom was not the place, and Étienne Laurent was not the person.</p>
+<p>He heard it anyway. I saw the slight shift in his expression — not sympathy, exactly, but the recognition of something real that he had not expected to encounter here.</p>
+<div class="sb">&mdash; &mdash; &mdash;</div>
+<p>By Friday the negotiations had reached a point that was, technically speaking, resolvable. The terms were clear. The outstanding issues were specific and addressable. There was no strategic reason to schedule a fifth meeting.</p>
+<p>He scheduled a fifth meeting.</p>
+<p class="n">I let him. This is the thing I am least comfortable examining: I let him, because I had found, over four days of working across a desk from Étienne Laurent, that I was — I want to be precise about this — not indifferent to him. Not in the way of someone who has been made a professional adversary and must learn to manage the relationship carefully. In the other way. The inconvenient way. The way that makes you notice things you have no operational reason to notice, like the specific quality of his attention when he was thinking through a problem, or the way his expression changed when he encountered something he hadn't accounted for.</p>
+<p>This was, I understood very clearly, complicated. He had been sent by people who wanted what I had. His interest, professional or otherwise, was a variable I could not fully control. The history of people in positions like mine making decisions based on exactly this kind of inconvenient feeling was not a history that ended well.</p>
+<p>I knew all of this.</p>
+<p>I scheduled the fifth meeting.</p>`
+      }
+    ]
+  }
+];
+
+function getCover(id){ return COVERS[id]||COVERS[0]; }
+
+var currentStory = null;
+var currentChapter = 0;
+
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+
+function openStory(sIdx, chIdx){
+  currentStory = sIdx;
+  currentChapter = chIdx;
+  var s = STORIES[sIdx];
+  var ch = s.chapters[chIdx];
+  if(!ch||chIdx>=s.freeChapters){showPaywall(sIdx);return;}
+  document.getElementById('rdr-story-title').textContent = s.title;
+  document.getElementById('rdr-ch-label').textContent = 'Ch.'+(chIdx+1);
+  var nav = document.getElementById('ch-nav');
+  nav.innerHTML = s.chapters.map((c,i)=>{
+    var locked=i>=s.freeChapters,active=i===chIdx;
+    return `<div class="ch-pill ${active?'active':''} ${locked&&!active?'locked':''}" onclick="${locked?'showPaywall('+sIdx+')':'openStory('+sIdx+','+i+')'}">${locked?'&#128274; ':''}Ch.${i+1}</div>`;
+  }).join('')+Array.from({length:Math.max(0,20-s.chapters.length)},(_,i)=>`<div class="ch-pill locked">&#128274; Ch.${s.chapters.length+i+1}</div>`).join('');
+  document.getElementById('rdr-body').innerHTML = ch.body;
+  document.getElementById('ch-cliff').textContent = '\u201c\u2026'+ch.cliff+'\u201d';
+  var hasNext=s.chapters[chIdx+1]&&(chIdx+1<s.freeChapters);
+  var btn=document.getElementById('btn-next');
+  if(hasNext){btn.textContent='Continue \u2014 Chapter '+(chIdx+2)+' \u2192';btn.onclick=function(){openStory(sIdx,chIdx+1);};}
+  else{btn.textContent='&#128274; Unlock Chapter '+(chIdx+2)+' \u2014 $0.99';btn.onclick=function(){showPaywall(sIdx);};}
+  show('pg-reader');
+}
+
+function showPaywall(sIdx){
+  var s=STORIES[sIdx];
+  var lastFree=s.chapters[s.freeChapters-1];
+  document.getElementById('pw-title').textContent='Chapter '+(s.freeChapters+1)+' is Locked';
+  document.getElementById('pw-cliff').innerHTML='\u201c\u2026'+lastFree.cliff+'\u201d';
+  show('pg-pay');
+}
+
+function payAlert(){
+  alert('Payment system \u2014 ready for Stripe integration!\n\nTo activate real payments:\n1. Create a free Stripe account at stripe.com\n2. Add your Stripe publishable key\n3. Start earning immediately\n\n$4.99/month or $0.99/chapter.');
+}
+
+function getCoverSVG(id){return getCover(id);}
+
+function renderCards(){
+  var g=document.getElementById('cards-grid');
+  g.innerHTML=STORIES.slice(0,6).map(s=>`
+    <div class="card" onclick="openStory(${s.id},0)">
+      <div class="card-top" style="background:#06000d">${getCoverSVG(s.id)}<div class="card-lock">Ch.${s.freeChapters+1}+</div></div>
+      <div class="card-bot"><div class="card-genre">${s.genre}</div><div class="card-readers">${s.readers.toLocaleString()} readers</div></div>
+    </div>`).join('');
+}
+
+function renderHot(){
+  var h=document.getElementById('hot-list');
+  var sorted=[...STORIES].sort((a,b)=>b.readers-a.readers);
+  h.innerHTML=sorted.map((s,i)=>`
+    <div class="hot-item" onclick="openStory(${s.id},0)">
+      <div class="hot-n ${i<3?'top':''}">${i+1}</div>
+      <div style="width:38px;height:56px;border-radius:4px;overflow:hidden;flex-shrink:0">${getCoverSVG(s.id)}</div>
+      <div class="hot-info"><div class="hot-t">${s.title}</div><div class="hot-s">${s.readers.toLocaleString()} readers &bull; ${s.genre.split('\u2022')[0].trim()}</div></div>
+      <div class="hot-arr">&rsaquo;</div>
+    </div>`).join('');
+}
+
+function renderAllStories(){
+  var l=document.getElementById('all-stories-list');
+  l.innerHTML=STORIES.map(s=>`
+    <div style="background:#0e0016;border:1px solid #2a1040;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;gap:14px;align-items:center;cursor:pointer" onclick="openStory(${s.id},0)">
+      <div style="width:54px;height:80px;border-radius:6px;overflow:hidden;flex-shrink:0">${getCoverSVG(s.id)}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:500;color:#f0e8f5;margin-bottom:3px">${s.title}</div>
+        <div style="font-size:11px;color:#D4537E;margin-bottom:4px">${s.genre}</div>
+        <div style="font-size:12px;color:#b0a0bb;line-height:1.65">${s.desc}</div>
+        <div style="font-size:11px;color:#5a4a6a;margin-top:5px">${s.readers.toLocaleString()} readers &bull; Ch.1&ndash;${s.freeChapters} free</div>
+      </div>
+      <div style="color:#D4537E;font-size:20px;flex-shrink:0">&rsaquo;</div>
+    </div>`).join('');
+}
+
+renderCards();renderHot();renderAllStories();
+</script>
+</body>
+</html>
